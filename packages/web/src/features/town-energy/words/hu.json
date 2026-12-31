@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: töltés – olcsó, közeli, erős állomások",
     "name": "{town}: elektromos autók töltése",
-    "description": "{town}: az általunk ismert töltőállomások ({sites}) és töltőpontok ({points}). A legalacsonyabb szerződés nélküli árak teljesítményosztályonként, a legközelebbi és a legerősebb állomások.",
+    "description": "{town}: az általunk ismert töltőállomások ({sites}) és töltőpontok ({points}).",
+    "offer": "Az általunk ismert legalacsonyabb szerződés nélküli árak.",
+    "offerBare": "A legközelebbi és a legerősebb állomások.",
     "known": "{town}: általunk ismert töltőállomások – {n}",
     "points": "Töltőpontok: {n}",
     "power": "Legnagyobb teljesítmény: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Legolcsóbb: {class}",
     "first": "Az általunk ismert legalacsonyabb eseti ár (töltés szerződés nélkül) ebben a válogatásban, teljesítményosztály: {class}, állapot: {date}.",
     "share": "A töltőpontoknak csak körülbelül {p} %-a tesz közzé árat; mások olcsóbbak lehetnek, szerződéssel pedig más árak érvényesek.",
-    "shareAll": "Ezek a töltőpontok mind közzétesznek árat; szerződéssel más árak érvényesek.",
+    "shareAll": "Ezek a töltőpontok mind közzétesznek árat; mások olcsóbbak lehetnek, szerződéssel pedig más árak érvényesek.",
     "last": "Az áfát tartalmazó kWh-ár szerint rendezve. A töltőállomáson látható ár érvényes.",
     "busy": "Az az állomás, ahol az élő állapot szerint most nincs szabad pont, hátrébb szerepel.",
     "compared": "Összehasonlító ár: {p}/kWh áfával",
     "vatOurs": "a {vat} % áfát mi számítottuk",
     "feeSpread": "az indítási díj {kwh} kWh-ra elosztva",
+    "feeIn": "az esetleges indítási díjjal együtt, {kwh} kWh-ra elosztva",
     "notCompared": "Ismert, de össze nem hasonlított árak",
     "reasons": {
       "tax_not_stated": "hiányzik az adó adata",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Töltőállomások Németországban: városok és tartományok",
     "description": "Töltőállomások Németországban: olcsó, közeli és nagy teljesítményű töltőpontok városonként, szerződés nélküli árral, dátummal és forrással.",
-    "lead": "Válasszon várost: az oldala megmutatja a legalacsonyabb szerződés nélküli árakat teljesítményosztályonként, valamint a legközelebbi és a legerősebb állomásokat. Minden más hely a fenti keresővel található meg.",
+    "lead": "Válasszon várost: az oldala megmutatja az általunk ismert legalacsonyabb szerződés nélküli árakat teljesítményosztályonként, valamint a legközelebbi és a legerősebb állomásokat. Minden más hely a fenti keresővel található meg.",
     "largest": "Legnagyobb városok",
     "lands": "További városok tartományonként"
   }

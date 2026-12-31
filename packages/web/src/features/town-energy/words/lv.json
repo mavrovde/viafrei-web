@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: uzlāde – lētas, tuvas un jaudīgas stacijas",
     "name": "{town}: elektroauto uzlāde",
-    "description": "{town}: mums zināmās uzlādes stacijas ({sites}) un uzlādes punkti ({points}). Zemākās cenas bez līguma pēc jaudas klases, tuvākās un jaudīgākās stacijas.",
+    "description": "{town}: mums zināmās uzlādes stacijas ({sites}) un uzlādes punkti ({points}).",
+    "offer": "Zemākās mums zināmās cenas bez līguma.",
+    "offerBare": "Tuvākās un jaudīgākās stacijas.",
     "known": "{town}: mums zināmās uzlādes stacijas – {n}",
     "points": "Uzlādes punkti: {n}",
     "power": "Lielākā jauda: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Lētāk: {class}",
     "first": "Zemākā mums zināmā vienreizējā cena (uzlāde bez līguma) šajā izlasē, jaudas klase {class}, dati uz {date}.",
     "share": "Cenu publicē tikai aptuveni {p} % uzlādes punktu; citi var būt lētāki, un ar līgumu ir spēkā citas cenas.",
-    "shareAll": "Visi šie uzlādes punkti publicē cenu; ar līgumu ir spēkā citas cenas.",
+    "shareAll": "Visi šie uzlādes punkti publicē cenu; citi var būt lētāki, un ar līgumu ir spēkā citas cenas.",
     "last": "Sakārtots pēc cenas par kWh ar PVN. Spēkā ir cena uzlādes stacijā.",
     "busy": "Stacija, kurā pēc tiešsaistes datiem pašlaik nav brīva punkta, sarakstā ir zemāk.",
     "compared": "Cena salīdzināšanai: {p}/kWh ar PVN",
     "vatOurs": "{vat} % PVN aprēķinājām mēs",
     "feeSpread": "sākuma maksa sadalīta uz {kwh} kWh",
+    "feeIn": "ieskaitot iespējamo sākuma maksu, sadalītu uz {kwh} kWh",
     "notCompared": "Cena zināma, bet nav salīdzināta",
     "reasons": {
       "tax_not_stated": "nav norādes par nodokli",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Uzlādes stacijas Vācijā: pilsētas un zemes",
     "description": "Uzlādes stacijas Vācijā: lēti, tuvi un jaudīgi uzlādes punkti pa pilsētām, ar cenu bez līguma, tās datumu un avotu.",
-    "lead": "Izvēlieties pilsētu: tās lapā ir zemākās cenas bez līguma pēc jaudas klases, kā arī tuvākās un jaudīgākās stacijas. Jebkuru citu vietu atradīsiet ar meklēšanu augšā.",
+    "lead": "Izvēlieties pilsētu: tās lapā ir zemākās mums zināmās cenas bez līguma pēc jaudas klases, kā arī tuvākās un jaudīgākās stacijas. Jebkuru citu vietu atradīsiet ar meklēšanu augšā.",
     "largest": "Lielākās pilsētas",
     "lands": "Citas pilsētas pa federālajām zemēm"
   }

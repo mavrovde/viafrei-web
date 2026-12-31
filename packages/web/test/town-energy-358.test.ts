@@ -84,6 +84,10 @@ describe.each(LIVE_LANGS)("the pages whole: %s", (lang) => {
     expect(text(first(html, "#cheapest-from-150")!)).toContain(fill(c.vatOurs, { vat: "19" }));
     expect(text(first(html, "#cheapest-dc-below-150")!)).toContain(fill(c.feeSpread, { kwh: "30" }));
     expect(text(first(html, "#cheapest-dc-below-150")!)).toContain(c.shareAll);
+    // the lowest price says that a start fee may be in it, on every card
+    for (const id of ["cheapest-ac", "cheapest-dc-below-150", "cheapest-from-150"]) expect(text(first(html, `#${id} .pcard__lead`)!)).toContain(fill(c.feeIn, { kwh: "30" }));
+    // what a search engine shows names the lowest prices as those we know
+    expect(first(html, 'meta[name="description"]')?.attrs["content"]).toContain(c.offer);
     // no price in what a search engine shows or a machine reads
     expect(headOf(html)).not.toMatch(PRICE);
     expect(first(html, 'meta[name="robots"]')).toBeNull();
@@ -117,10 +121,24 @@ describe.each(LIVE_LANGS)("the pages whole: %s", (lang) => {
     const towns = all(html, ".townenergy__towns a").map((a) => a.attrs["href"]!);
     expect(towns[0]).toBe(`/${lang}/place/berlin/charging`);
     expect(new Set(towns).size).toBe(towns.length);
+    // the first page of the largest towns is in view, the others behind the list's own line
+    const folded = all(html, "#towns details.pcard__rest .townenergy__towns a").length;
+    expect([all(html, "#towns .townenergy__towns a").length - folded, folded > 0]).toEqual([PAGE_ROWS, true]);
     expect(all(html, "#lands a").filter((a) => a.attrs["href"]!.startsWith(`/${lang}/state/`))).toHaveLength(16);
     expect(first(html, "#tile-charging, .tile")).not.toBeNull();
     expect(text(first(html, "title")!).length).toBeLessThanOrEqual(TITLE_FIT);
     expect(jsonLd(html).map((n) => n["@type"])).toContain("BreadcrumbList");
+  });
+
+  it("the publisher of the towns' names and centres is named once, in a card's one closed line", async () => {
+    for (const [file, slug, card] of [[INDEX, "", "towns"], [CHARGING, "berlin", "known"], [CHARGING, "koeln", "known"]] as const) {
+      const html = await page(file, lang, slug);
+      expect(all(html, ".sources__notice").filter((x) => text(x).includes("© BKG")), card).toHaveLength(1);
+      const lines = all(html, ".sources__list p").filter((x) => text(x).includes("© BKG"));
+      expect(lines, card).toHaveLength(1);
+      expect(all(html, `#${card} .sources__list p`).filter((x) => text(x).includes("© BKG")), card).toHaveLength(1);
+      expect(all(html, `#${card} details.sources`), card).toHaveLength(1);
+    }
   });
 
   it("the words: a title within the length of a result, its short form for a long name, no hole left open", () => {
@@ -222,6 +240,18 @@ describe("a town without one, and an address without a town", () => {
   });
 });
 
+describe("the description of a town's page on charging", () => {
+  const described = async (more: Respond): Promise<string> => {
+    const a = await world(more).ask("charging", "berlin");
+    return a.state === "current" ? a.description : a.state;
+  };
+  it("names the lowest prices known to us where one is compared, and no price where none is", async () => {
+    expect(await described({})).toBe("Laden in Berlin: 22 Ladestationen mit 44 Ladepunkten, die wir kennen. Die günstigsten uns bekannten Preise ohne Vertrag. Die nächsten und die stärksten.");
+    const none: Respond = { listChargingOptions: (url) => chargingAnswer(url, ({ rows, area }) => ({ rows, area: { ...area, prices: (area["prices"] as Record<string, unknown>[]).map((p) => ({ ...p, ranked: 0, lowest: null })) } })) };
+    expect(await described(none)).toBe("Laden in Berlin: 22 Ladestationen mit 44 Ladepunkten, die wir kennen. Die nächsten und die stärksten.");
+  });
+});
+
 describe("a list that did not come", () => {
   const without = (sort: string): Respond => ({ listChargingOptions: (url) => (url.searchParams.get("sort") === sort ? down() : chargingAnswer(url)) });
   it.each(["price", "distance"])("%s: a person sees that this list cannot be read, whoever keeps the page gets none", async (sort) => {
@@ -304,7 +334,11 @@ describe("which price is called the cheapest", () => {
     const share = async (points: number, priced: number): Promise<string> => text(first(await listed(({ rows, area }) => ({ rows, area: { ...area, prices: pricesIn(area).map((p) => ({ ...p, points, priced })) } })), "#cheapest-ac")!);
     expect(await share(1000, 1)).toContain("Nur etwa 1 %");
     expect(await share(1000, 999)).toContain("Nur etwa 99 %");
-    expect(await share(4, 4)).toContain("Alle diese Ladepunkte");
+    // all publish one, and not every one is compared: a cheaper one may stand below, so the warning stays
+    expect(await share(4, 4)).toContain("Alle diese Ladepunkte veröffentlichen einen Preis; andere können günstiger sein, und mit Vertrag gelten andere Preise.");
+    const some = text(first(await listed(({ rows, area }) => ({ rows, area: { ...area, prices: pricesIn(area).map((p) => ({ ...p, points: 8, priced: 8, ranked: 4 })) } })), "#cheapest-ac")!);
+    expect(some).toContain("andere können günstiger sein");
+    expect(some).toContain("Steuerangabe fehlt");
     // a class without a compared price says the share too
     const none = await listed(({ rows, area }) => ({ rows, area: { ...area, prices: pricesIn(area).map((p) => ({ ...p, points: 10, priced: 5, lowest: null })) } }));
     expect(text(first(none, "#cheapest-ac")!)).toContain("Nur etwa 50 %");
@@ -316,6 +350,18 @@ describe("which price is called the cheapest", () => {
     expect(known).toContain("Kein Preis je kWh veröffentlicht: ab 150 kW");
     expect(known).not.toMatch(/AC|Höchste|rund um die Uhr/u);
     expect(all(html, "article").map((a) => a.attrs["id"])).toEqual(["known", "nearest", "strongest"]);
+  });
+
+  it("the lowest price says that a start fee may be in it, also when its own row is not in the list", async () => {
+    const html = await listed(({ area }) => ({ rows: [], area }));
+    expect(all(html, "#cheapest-ac li .evst__head")).toEqual([]);
+    expect(text(first(html, "#cheapest-ac .pcard__lead")!)).toMatch(/^Vergleichspreis: 0,49\s€\/kWh inkl\. MwSt\. \(eine etwaige Startgebühr ist eingerechnet, auf 30 kWh verteilt\)$/u);
+    expect(text(first(html, "#cheapest-from-150 .pcard__lead")!)).toContain("(19 % MwSt. von uns berechnet; eine etwaige Startgebühr");
+  });
+
+  it("the world credits the register's sites with the register's line", async () => {
+    const koeln = await page(CHARGING, "de", "koeln");
+    expect(text(first(koeln, "#all .sources__list")!)).toContain("Ladesäulenregister: Bundesnetzagentur.de, CC BY 4.0, bearbeitet");
   });
 
   it("a site without a distance stands last in the list of all; one without a page is named and not linked", async () => {

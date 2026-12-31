@@ -13,7 +13,9 @@
   "charging": {
     "title": "Recharge à {town} : bornes pas chères et rapides",
     "name": "Recharge à {town}",
-    "description": "Recharge à {town} : les stations ({sites}) et points de recharge ({points}) que nous connaissons. Les prix les plus bas sans contrat par classe de puissance, les plus proches et les plus puissantes.",
+    "description": "Recharge à {town} : les stations ({sites}) et points de recharge ({points}) que nous connaissons.",
+    "offer": "Les prix sans contrat les plus bas que nous connaissons.",
+    "offerBare": "Les plus proches et les plus puissantes.",
     "known": "Stations de recharge que nous connaissons à {town} : {n}",
     "points": "Points de recharge : {n}",
     "power": "Puissance maximale : {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Le moins cher : {class}",
     "first": "Prix ponctuel le plus bas que nous connaissons (recharge sans contrat) dans cette sélection, classe de puissance {class}, au {date}.",
     "share": "Seuls {p} % environ des points de recharge publient un prix ; d’autres peuvent être moins chers, et d’autres prix s’appliquent avec un contrat.",
-    "shareAll": "Tous ces points de recharge publient un prix ; d’autres prix s’appliquent avec un contrat.",
+    "shareAll": "Tous ces points de recharge publient un prix ; d’autres peuvent être moins chers, et d’autres prix s’appliquent avec un contrat.",
     "last": "Tri par prix au kWh, TVA comprise. Le prix affiché à la borne fait foi.",
     "busy": "Une station où aucun point n’est libre en ce moment, selon l’état en direct, figure plus bas.",
     "compared": "Prix de comparaison : {p}/kWh TVA comprise",
     "vatOurs": "TVA de {vat} % calculée par nos soins",
     "feeSpread": "frais de démarrage répartis sur {kwh} kWh",
+    "feeIn": "frais de démarrage éventuels compris, répartis sur {kwh} kWh",
     "notCompared": "Prix connu, mais non comparé",
     "reasons": {
       "tax_not_stated": "indication de la taxe manquante",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Bornes de recharge en Allemagne : villes et Länder",
     "description": "Trouver une borne de recharge en Allemagne : points pas chers, proches et puissants par ville, avec le prix sans contrat, sa date et sa source.",
-    "lead": "Choisissez une ville : sa page indique les prix les plus bas sans contrat par classe de puissance, ainsi que les stations les plus proches et les plus puissantes. Tout autre lieu se trouve avec la recherche en haut.",
+    "lead": "Choisissez une ville : sa page indique les prix sans contrat les plus bas que nous connaissons par classe de puissance, ainsi que les stations les plus proches et les plus puissantes. Tout autre lieu se trouve avec la recherche en haut.",
     "largest": "Plus grandes villes",
     "lands": "Autres villes par Land"
   }

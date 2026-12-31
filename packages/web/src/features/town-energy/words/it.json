@@ -1,6 +1,6 @@
 {
   "fuel": {
-    "title": "Carburante economico a {town}: prezzi",
+    "title": "Carburante economico a {town}: distributori noti",
     "name": "Carburante economico a {town}",
     "description": "Carburante economico a {town}: i distributori che conosciamo ({n}), ordinati per prezzo di Super E10, Super E5 o diesel. Ogni prezzo è indicato con la sua ora.",
     "known": "Distributori che conosciamo a {town}: {n}",
@@ -13,7 +13,9 @@
   "charging": {
     "title": "Ricarica a {town}: stazioni economiche, vicine e potenti",
     "name": "Ricarica a {town}",
-    "description": "Ricarica a {town}: le stazioni ({sites}) e i punti di ricarica ({points}) che conosciamo. I prezzi più bassi senza contratto per classe di potenza, le più vicine e le più potenti.",
+    "description": "Ricarica a {town}: le stazioni ({sites}) e i punti di ricarica ({points}) che conosciamo.",
+    "offer": "I prezzi più bassi a noi noti senza contratto.",
+    "offerBare": "Le più vicine e le più potenti.",
     "known": "Stazioni di ricarica che conosciamo a {town}: {n}",
     "points": "Punti di ricarica: {n}",
     "power": "Potenza massima: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Il più economico: {class}",
     "first": "Prezzo ad hoc più basso a noi noto (ricarica senza contratto) in questa selezione, classe di potenza {class}, aggiornato al {date}.",
     "share": "Solo circa il {p} % dei punti di ricarica pubblica un prezzo; altri possono essere più economici e con un contratto valgono altri prezzi.",
-    "shareAll": "Tutti questi punti di ricarica pubblicano un prezzo; con un contratto valgono altri prezzi.",
+    "shareAll": "Tutti questi punti di ricarica pubblicano un prezzo; altri possono essere più economici e con un contratto valgono altri prezzi.",
     "last": "Ordinato per prezzo al kWh IVA inclusa. Vale il prezzo alla stazione di ricarica.",
     "busy": "Una stazione in cui, secondo lo stato in tempo reale, nessun punto è libero ora si trova più in basso.",
     "compared": "Prezzo di confronto: {p}/kWh IVA inclusa",
     "vatOurs": "IVA del {vat} % calcolata da noi",
     "feeSpread": "costo di avvio ripartito su {kwh} kWh",
+    "feeIn": "incluso l’eventuale costo di avvio, ripartito su {kwh} kWh",
     "notCompared": "Prezzo noto, ma non confrontato",
     "reasons": {
       "tax_not_stated": "manca l’indicazione dell’imposta",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Stazioni di ricarica in Germania: città e Länder",
     "description": "Trovare stazioni di ricarica in Germania: punti economici, vicini e potenti per città, con il prezzo senza contratto, la data e la fonte.",
-    "lead": "Scelga una città: la sua pagina indica i prezzi più bassi senza contratto per classe di potenza e le stazioni più vicine e più potenti. Ogni altra località si trova con la ricerca in alto.",
+    "lead": "Scelga una città: la sua pagina indica i prezzi più bassi a noi noti senza contratto per classe di potenza e le stazioni più vicine e più potenti. Ogni altra località si trova con la ricerca in alto.",
     "largest": "Città più grandi",
     "lands": "Altre città per Land"
   }

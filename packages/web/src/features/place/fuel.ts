@@ -20,7 +20,10 @@ export const FUEL = placeCard({
   ...cardWords("fuel"),
   icon: "⛽",
   asks: [],
-  view: (_, c) => (c.fuel === undefined ? fuelFrame(c.lang, energyPageLink("fuel", c)) : c.fuel === "" ? null : { state: "rows", body: c.fuel, credits: "" }),
+  view: (_, c) => {
+    if (c.fuel === undefined) return fuelFrame(c.lang, energyPageLink("fuel", c));
+    return c.fuel === "" ? null : { state: "rows", body: c.fuel, credits: "" };
+  },
   fresh: (_, c) => `<span class="fresh fresh--live"><span class="fresh__w">${esc(BLOCKS_COPY[c.lang].mw.panels.onAsk)}</span></span>`,
   neverFolded: true,
   refresh: "never",

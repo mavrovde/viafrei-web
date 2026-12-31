@@ -1,6 +1,6 @@
 {
   "fuel": {
-    "title": "Goedkoop tanken in {town}: prijzen van stations",
+    "title": "Goedkoop tanken in {town}: prijzen bij bekende stations",
     "name": "Goedkoop tanken in {town}",
     "description": "Goedkoop tanken in {town}: de tankstations die wij kennen ({n}), gesorteerd op de prijs van Super E10, Super E5 of diesel. Bij elke prijs staat het tijdstip.",
     "known": "Tankstations die wij kennen in {town}: {n}",
@@ -13,7 +13,9 @@
   "charging": {
     "title": "Laden in {town}: goedkope, nabije en snelle laadstations",
     "name": "Elektrisch laden in {town}",
-    "description": "Laden in {town}: de laadstations ({sites}) en laadpunten ({points}) die wij kennen. De laagste prijzen zonder contract per vermogensklasse, de dichtstbijzijnde en de krachtigste.",
+    "description": "Laden in {town}: de laadstations ({sites}) en laadpunten ({points}) die wij kennen.",
+    "offer": "De laagste ons bekende prijzen zonder contract.",
+    "offerBare": "De dichtstbijzijnde en de krachtigste.",
     "known": "Laadstations die wij kennen in {town}: {n}",
     "points": "Laadpunten: {n}",
     "power": "Hoogste vermogen: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Goedkoopst: {class}",
     "first": "Laagste ons bekende ad-hocprijs (laden zonder contract) in deze selectie, vermogensklasse {class}, stand {date}.",
     "share": "Slechts ongeveer {p}% van de laadpunten publiceert een prijs; andere kunnen goedkoper zijn, en met een contract gelden andere prijzen.",
-    "shareAll": "Al deze laadpunten publiceren een prijs; met een contract gelden andere prijzen.",
+    "shareAll": "Al deze laadpunten publiceren een prijs; andere kunnen goedkoper zijn, en met een contract gelden andere prijzen.",
     "last": "Gesorteerd op prijs per kWh incl. btw. De prijs aan de laadpaal geldt.",
     "busy": "Een station waar volgens de livestatus nu geen punt vrij is, staat verder naar achteren.",
     "compared": "Vergelijkingsprijs: {p}/kWh incl. btw",
     "vatOurs": "{vat}% btw door ons berekend",
     "feeSpread": "starttarief verdeeld over {kwh} kWh",
+    "feeIn": "inclusief een eventueel starttarief, verdeeld over {kwh} kWh",
     "notCompared": "Prijs bekend, maar niet vergeleken",
     "reasons": {
       "tax_not_stated": "belastinggegevens ontbreken",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Laadstations in Duitsland: steden en deelstaten",
     "description": "Laadstations in Duitsland vinden: goedkope, nabije en krachtige laadpunten per stad, met de prijs zonder contract, de datum en de bron.",
-    "lead": "Kies een stad: haar pagina noemt de laagste prijzen zonder contract per vermogensklasse en de dichtstbijzijnde en krachtigste laadstations. Elke andere plaats vindt u met de zoekfunctie bovenaan.",
+    "lead": "Kies een stad: haar pagina noemt de laagste ons bekende prijzen zonder contract per vermogensklasse en de dichtstbijzijnde en krachtigste laadstations. Elke andere plaats vindt u met de zoekfunctie bovenaan.",
     "largest": "Grootste steden",
     "lands": "Meer steden per deelstaat"
   }

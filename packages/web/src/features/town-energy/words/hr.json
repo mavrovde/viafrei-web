@@ -1,6 +1,6 @@
 {
   "fuel": {
-    "title": "{town}: jeftino gorivo – cijene na postajama",
+    "title": "{town}: jeftino gorivo – cijene poznatih postaja",
     "name": "{town}: jeftino gorivo",
     "description": "{town}: benzinske postaje koje poznajemo ({n}), poredane po cijeni za Super E10, Super E5 ili dizel. Uz svaku cijenu stoji njezino vrijeme.",
     "known": "{town}: benzinske postaje koje poznajemo – {n}",
@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: punjenje – jeftine, bliske i snažne postaje",
     "name": "{town}: punjenje električnih vozila",
-    "description": "{town}: punionice ({sites}) i mjesta za punjenje ({points}) koja poznajemo. Najniže cijene bez ugovora po razredu snage, najbliže i najsnažnije.",
+    "description": "{town}: punionice ({sites}) i mjesta za punjenje ({points}) koja poznajemo.",
+    "offer": "Najniže nama poznate cijene bez ugovora.",
+    "offerBare": "Najbliže i najsnažnije.",
     "known": "{town}: punionice koje poznajemo – {n}",
     "points": "Mjesta za punjenje: {n}",
     "power": "Najveća snaga: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Najjeftinije: {class}",
     "first": "Najniža nama poznata jednokratna cijena (punjenje bez ugovora) u ovom izboru, razred snage {class}, stanje {date}.",
     "share": "Samo oko {p} % mjesta za punjenje objavljuje cijenu; druga mogu biti jeftinija, a uz ugovor vrijede druge cijene.",
-    "shareAll": "Sva ova mjesta za punjenje objavljuju cijenu; uz ugovor vrijede druge cijene.",
+    "shareAll": "Sva ova mjesta za punjenje objavljuju cijenu; druga mogu biti jeftinija, a uz ugovor vrijede druge cijene.",
     "last": "Poredano po cijeni za kWh s PDV-om. Vrijedi cijena na punionici.",
     "busy": "Punionica na kojoj prema stanju uživo trenutačno nema slobodnog mjesta nalazi se niže na popisu.",
     "compared": "Cijena za usporedbu: {p}/kWh s PDV-om",
     "vatOurs": "PDV od {vat} % izračunali smo mi",
     "feeSpread": "početna naknada raspoređena na {kwh} kWh",
+    "feeIn": "uključena je eventualna početna naknada, raspoređena na {kwh} kWh",
     "notCompared": "Cijena poznata, ali nije uspoređena",
     "reasons": {
       "tax_not_stated": "nedostaje podatak o porezu",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Punionice u Njemačkoj: gradovi i savezne zemlje",
     "description": "Punionice u Njemačkoj: jeftina, bliska i snažna mjesta za punjenje po gradovima, s cijenom bez ugovora, datumom i izvorom.",
-    "lead": "Odaberite grad: njegova stranica navodi najniže cijene bez ugovora po razredu snage te najbliže i najsnažnije punionice. Svako drugo mjesto naći ćete pretragom na vrhu.",
+    "lead": "Odaberite grad: njegova stranica navodi najniže nama poznate cijene bez ugovora po razredu snage te najbliže i najsnažnije punionice. Svako drugo mjesto naći ćete pretragom na vrhu.",
     "largest": "Najveći gradovi",
     "lands": "Ostali gradovi po saveznim zemljama"
   }

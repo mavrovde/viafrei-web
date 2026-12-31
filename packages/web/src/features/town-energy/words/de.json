@@ -13,7 +13,9 @@
   "charging": {
     "title": "Laden in {town}: günstige, nahe und starke Ladestationen",
     "name": "Laden in {town}",
-    "description": "Laden in {town}: {sites} Ladestationen mit {points} Ladepunkten, die wir kennen. Die günstigsten Preise ohne Vertrag je Leistungsklasse, die nächsten und die stärksten.",
+    "description": "Laden in {town}: {sites} Ladestationen mit {points} Ladepunkten, die wir kennen.",
+    "offer": "Die günstigsten uns bekannten Preise ohne Vertrag.",
+    "offerBare": "Die nächsten und die stärksten.",
     "known": "Ladestationen in {town}, die wir kennen: {n}",
     "points": "Ladepunkte: {n}",
     "power": "Höchste Leistung: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Am günstigsten: {class}",
     "first": "Günstigster uns bekannter Ad-hoc-Preis (Laden ohne Vertrag) in dieser Auswahl, Leistungsklasse {class}, Stand {date}.",
     "share": "Nur etwa {p} % der Ladepunkte veröffentlichen einen Preis; andere können günstiger sein, und mit Vertrag gelten andere Preise.",
-    "shareAll": "Alle diese Ladepunkte veröffentlichen einen Preis; mit Vertrag gelten andere Preise.",
+    "shareAll": "Alle diese Ladepunkte veröffentlichen einen Preis; andere können günstiger sein, und mit Vertrag gelten andere Preise.",
     "last": "Sortiert nach Preis je kWh inkl. MwSt. Es gilt der Preis an der Ladesäule.",
     "busy": "Ist an einer Ladestation laut Live-Status gerade kein Punkt frei, steht sie weiter hinten.",
     "compared": "Vergleichspreis: {p}/kWh inkl. MwSt.",
     "vatOurs": "{vat} % MwSt. von uns berechnet",
     "feeSpread": "Startgebühr auf {kwh} kWh verteilt",
+    "feeIn": "eine etwaige Startgebühr ist eingerechnet, auf {kwh} kWh verteilt",
     "notCompared": "Preis bekannt, aber nicht verglichen",
     "reasons": {
       "tax_not_stated": "Steuerangabe fehlt",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Ladestationen in Deutschland: Städte und Bundesländer",
     "description": "Ladestationen in Deutschland finden: günstige, nahe und starke Ladepunkte je Stadt, mit Preis ohne Vertrag, Datum und Quelle.",
-    "lead": "Wählen Sie eine Stadt: Ihre Seite nennt die günstigsten Preise ohne Vertrag je Leistungsklasse und die nächsten und stärksten Ladestationen. Jeden anderen Ort finden Sie über die Suche oben.",
+    "lead": "Wählen Sie eine Stadt: Ihre Seite nennt die günstigsten uns bekannten Preise ohne Vertrag je Leistungsklasse und die nächsten und stärksten Ladestationen. Jeden anderen Ort finden Sie über die Suche oben.",
     "largest": "Größte Städte",
     "lands": "Weitere Städte nach Bundesland"
   }

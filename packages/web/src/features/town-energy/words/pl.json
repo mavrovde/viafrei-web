@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: ładowanie – tanie, bliskie i mocne stacje",
     "name": "{town}: ładowanie samochodów elektrycznych",
-    "description": "{town}: znane nam stacje ładowania ({sites}) i punkty ładowania ({points}). Najniższe ceny bez umowy według klasy mocy, najbliższe i najmocniejsze.",
+    "description": "{town}: znane nam stacje ładowania ({sites}) i punkty ładowania ({points}).",
+    "offer": "Najniższe znane nam ceny bez umowy.",
+    "offerBare": "Najbliższe i najmocniejsze.",
     "known": "{town}: znane nam stacje ładowania – {n}",
     "points": "Punkty ładowania: {n}",
     "power": "Największa moc: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Najtaniej: {class}",
     "first": "Najniższa znana nam cena jednorazowa (ładowanie bez umowy) w tym zestawieniu, klasa mocy {class}, stan na {date}.",
     "share": "Tylko około {p}% punktów ładowania publikuje cenę; inne mogą być tańsze, a z umową obowiązują inne ceny.",
-    "shareAll": "Wszystkie te punkty ładowania publikują cenę; z umową obowiązują inne ceny.",
+    "shareAll": "Wszystkie te punkty ładowania publikują cenę; inne mogą być tańsze, a z umową obowiązują inne ceny.",
     "last": "Uporządkowano według ceny za kWh z VAT. Obowiązuje cena na stacji ładowania.",
     "busy": "Stacja, na której według danych na żywo nie ma teraz wolnego punktu, stoi dalej na liście.",
     "compared": "Cena do porównania: {p}/kWh z VAT",
     "vatOurs": "VAT {vat}% obliczony przez nas",
     "feeSpread": "opłata startowa rozłożona na {kwh} kWh",
+    "feeIn": "z ewentualną opłatą startową rozłożoną na {kwh} kWh",
     "notCompared": "Cena znana, ale nieporównywana",
     "reasons": {
       "tax_not_stated": "brak informacji o podatku",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Stacje ładowania w Niemczech: miasta i kraje związkowe",
     "description": "Stacje ładowania w Niemczech: tanie, bliskie i mocne punkty ładowania według miast, z ceną bez umowy, jej datą i źródłem.",
-    "lead": "Proszę wybrać miasto: na jego stronie są najniższe ceny bez umowy według klasy mocy oraz najbliższe i najmocniejsze stacje. Każdą inną miejscowość znajdzie wyszukiwarka u góry.",
+    "lead": "Proszę wybrać miasto: na jego stronie są najniższe znane nam ceny bez umowy według klasy mocy oraz najbliższe i najmocniejsze stacje. Każdą inną miejscowość znajdzie wyszukiwarka u góry.",
     "largest": "Największe miasta",
     "lands": "Inne miasta według krajów związkowych"
   }

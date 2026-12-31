@@ -38,7 +38,20 @@ function sitesOf(ags: string): readonly PlantedSite[] {
   return ags === BERLIN ? madeUp(22, "Beispielstadt") : madeUp(2, "Beispielort");
 }
 
-const classOf = (kw: unknown, current: unknown): string | null => (typeof kw !== "number" ? null : current === "ac" ? "ac" : kw < 150 ? "dc_below_150" : "from_150");
+function classOf(kw: unknown, current: unknown): string | null {
+  if (typeof kw !== "number") return null;
+  if (current === "ac") return "ac";
+  return kw < 150 ? "dc_below_150" : "from_150";
+}
+/** Why the API compares a price not; null: it does. */
+function reasonOf(p: Price | null, powerClass: string | null): string | null {
+  if (p === null) return "no_price_per_kwh";
+  if (p.tax === "not_stated") return "tax_not_stated";
+  if ((p.daysOld ?? 0) > 90) return "price_old";
+  return powerClass === null ? "class_not_stated" : null;
+}
+/** A price as compared: the fee of a start spread over 30 kWh, the VAT in it. */
+const comparedOf = (p: Price): number => round((p.amount + (p.session ?? 0) / 30) * (p.tax === "excluded" ? 1.19 : 1));
 const round = (n: number): number => Math.round(n * 1e6) / 1e6;
 
 /** A site with the prices of its points and how the API compares each. */
@@ -47,9 +60,8 @@ function priced(site: Row, p: Price | null): Row {
     const powerClass = classOf(pt["maxPowerKw"], pt["current"]);
     const amount = (x: number, tax = p?.tax ?? "included"): Row => ({ amount: x, currency: "EUR", tax, taxRate: null });
     const prices = p === null ? null : { perKwh: amount(p.amount), perMinute: null, perSession: p.session === undefined ? null : amount(p.session), timeFees: [], updatedAt: days(p.daysOld ?? 1) };
-    const reason = p === null ? "no_price_per_kwh" : p.tax === "not_stated" ? "tax_not_stated" : (p.daysOld ?? 0) > 90 ? "price_old" : powerClass === null ? "class_not_stated" : null;
-    const net = p === null ? null : p.amount + (p.session ?? 0) / 30;
-    const perKwh = reason !== null || net === null ? null : round(p?.tax === "excluded" ? net * 1.19 : net);
+    const reason = reasonOf(p, powerClass);
+    const perKwh = p === null || reason !== null ? null : comparedOf(p);
     return { ...pt, prices, ranking: { powerClass, ranked: reason === null, reason, perKwh, vatAddedByUs: reason === null && p?.tax === "excluded" } };
   });
   return { ...site, chargePoints };

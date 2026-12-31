@@ -26,7 +26,7 @@ import { kwText } from "../charging/power.js";
 import { type Site, siteOf } from "../charging/site.js";
 import { lead, note } from "../place/card.js";
 import { footLines } from "../place/parts.js";
-import { energyCard, plainList } from "./card.js";
+import { energyCard, plainList, townsCredit } from "./card.js";
 import type { ClassPrices, TownArea, TownCharging } from "./charging-read.js";
 import { isNotCompared, type NotCompared, type PowerClassKey } from "./rules.js";
 import { TOWN_ENERGY_WORDS } from "./words.js";
@@ -101,6 +101,32 @@ function setAside(k: PowerClassKey, x: Row, site: Site): { readonly x: Row; read
 /** The share of a class's points with a price, in whole percent: never nought beside a price, never all while one has none. */
 const shareOf = (p: ClassPrices): number => Math.min(99, Math.max(1, Math.round((100 * p.priced) / p.points)));
 
+/** The lowest price of a class with what it was made of, and the steward's sentence on a list of prices. */
+function saidOf(lang: Lang, area: TownArea, prices: ClassPrices, lowest: NonNullable<ClassPrices["lowest"]>, share: string): string {
+  const c = TOWN_ENERGY_WORDS[lang].charging;
+  // the API names no fee of this price, and its row may not be in the list: that one may be in it is always said
+  const made = [...(lowest.vatAddedByUs ? [vatText(lang, area.comparison.vatPercent)] : []), fill(c.feeIn, { kwh: String(area.comparison.kwh) })];
+  const sentence = [fill(c.first, { class: c.class[prices.powerClass], date: dayInSentence(new Date(lowest.updatedAt), lang, true) }), share, c.last];
+  return `<p class="pcard__lead"><strong>${esc(comparedText(lang, lowest.perKwh))}</strong> (${esc(made.join("; "))})</p>${note(sentence.join(" "))}`;
+}
+
+type SetAside = NonNullable<ReturnType<typeof setAside>>;
+/** The sites whose price is not compared, each under its reason; `head`: what stands above them. */
+function asideList(lang: Lang, area: TownArea, aside: readonly SetAside[], now: Date, head: string): string {
+  if (aside.length === 0) return "";
+  const { reasons } = TOWN_ENERGY_WORDS[lang].charging;
+  const reason = (why: NotCompared): string => `<div class="evst__data">${esc(fill(reasons[why], { days: String(area.comparison.maxAgeDays) }))}</div>`;
+  return head + listHtml(lang, aside.map((p) => entry(lang, p.x, p.site, now, reason(p.why))));
+}
+
+/** The compared sites, the cheapest first, and why the lowest price may not be the first of them. */
+function comparedList(lang: Lang, compared: readonly Priced[], lowest: ClassPrices["lowest"], now: Date): string {
+  const [top] = compared;
+  if (top === undefined) return "";
+  const busy = lowest !== null && top.perKwh > lowest.perKwh ? note(TOWN_ENERGY_WORDS[lang].charging.busy) : "";
+  return listHtml(lang, compared.map((p) => entry(lang, p.x, p.site, now, p.above))) + busy;
+}
+
 function cheapestCard(lang: Lang, area: TownArea, prices: ClassPrices, r: BlockRead | null): Card {
   const c = TOWN_ENERGY_WORDS[lang].charging;
   const { powerClass, lowest } = prices;
@@ -113,20 +139,12 @@ function cheapestCard(lang: Lang, area: TownArea, prices: ClassPrices, r: BlockR
   const inList = new Set(compared.map((p) => p.x));
   const aside = sites.filter(({ x }) => !inList.has(x)).flatMap(({ x, site }) => setAside(powerClass, x, site) ?? []);
   const share = prices.priced < prices.points ? fill(c.share, { p: String(shareOf(prices)) }) : c.shareAll;
-  const said =
-    lowest === null
-      ? ""
-      : `<p class="pcard__lead"><strong>${esc(comparedText(lang, lowest.perKwh))}</strong>${lowest.vatAddedByUs ? ` (${esc(vatText(lang, area.comparison.vatPercent))})` : ""}</p>` +
-        note([fill(c.first, { class: c.class[powerClass], date: dayInSentence(new Date(lowest.updatedAt), lang, true) }), share, c.last].join(" "));
-  const busy = lowest !== null && compared[0] !== undefined && compared[0].perKwh > lowest.perKwh ? note(c.busy) : "";
-  const list = compared.length === 0 ? "" : listHtml(lang, compared.map((p) => entry(lang, p.x, p.site, now, p.above)));
-  const reason = (why: NotCompared): string => `<div class="evst__data">${esc(fill(c.reasons[why], { days: String(area.comparison.maxAgeDays) }))}</div>`;
-  const asideHtml = aside.length === 0 ? "" : `${lowest === null ? note(share) : `<h3 class="pcard__subhead">${esc(c.notCompared)}</h3>`}${listHtml(lang, aside.map((p) => entry(lang, p.x, p.site, now, reason(p.why))))}`;
+  const said = lowest === null ? "" : saidOf(lang, area, prices, lowest, share);
+  const asideHead = lowest === null ? note(share) : `<h3 class="pcard__subhead">${esc(c.notCompared)}</h3>`;
   const shown = [...compared, ...aside];
-  return {
-    html: energyCard(id, title, said + list + busy + asideHtml + staleHtml(lang, r, now), footLines(lang, r, shown.map((p) => p.x), false, null, lowest === null ? [] : [lowest.sourceFamily])),
-    sites: shown.map((p) => p.site),
-  };
+  const body = said + comparedList(lang, compared, lowest, now) + asideList(lang, area, aside, now, asideHead) + staleHtml(lang, r, now);
+  const foot = footLines(lang, r, shown.map((p) => p.x), false, null, lowest === null ? [] : [lowest.sourceFamily]);
+  return { html: energyCard(id, title, body, foot), sites: shown.map((p) => p.site) };
 }
 
 // ---------------------------------------------------------------- the page
@@ -143,7 +161,8 @@ function townCard(lang: Lang, town: string, t: TownCharging): string {
     ...(unpriced.length === 0 ? [] : [fill(c.noPrice, { list: unpriced.join(", ") })]),
   ];
   const sources = new Set(area.sourceFamilies);
-  const credits = madeOf(creditsOf(contextOf(lang, strongest), strongest.meta.attribution.filter((a) => sources.has(a.family))));
+  // the figures are made of the sites' sources; the town's name and the centre distances are measured from are the register's
+  const credits = madeOf(creditsOf(contextOf(lang, strongest), strongest.meta.attribution.filter((a) => sources.has(a.family)))) + townsCredit(lang);
   return energyCard("known", fill(c.known, { town, n: intl(lang, area.sites) }), plainList(figures.map((x) => esc(x))) + (area.leavesOut ? note(c.leavesOut) : ""), credits);
 }
 

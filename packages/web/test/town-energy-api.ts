@@ -22,7 +22,7 @@ export function chargingAnswer(url: URL, change: (a: TownAnswer) => TownAnswer =
   if (t === undefined) return own("listChargingOptions");
   const { rows, area } = change({ rows: t.rows, area: t.area });
   const { meta } = recordedAs("listChargingOptions");
-  return { status: 200, body: { data: rows, meta: { ...meta, notesByFamily: {}, attribution: attributionOf([area, ...rows]), area, page: { limit: t.limit, hasMore: false, nextCursor: null, total: rows.length } } } };
+  return { status: 200, body: { data: rows, meta: { ...meta, notesByFamily: {}, attribution: attributionOf([rows, { sources: area["sourceFamilies"] }]), area, page: { limit: t.limit, hasMore: false, nextCursor: null, total: rows.length } } } };
 }
 export function fuelAnswerOf(url: URL): MockReply {
   if (!url.searchParams.has("ags")) return own("listFuelOptions");

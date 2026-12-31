@@ -42,6 +42,9 @@ type TownEnergyText = {
     readonly all: string;
   };
   readonly charging: PageWords & {
+    /** What the description goes on with: the lowest prices where one is compared, and always the nearest and the strongest. */
+    readonly offer: string;
+    readonly offerBare: string;
     readonly points: string;
     readonly power: string;
     readonly open: string;
@@ -57,6 +60,8 @@ type TownEnergyText = {
     readonly compared: string;
     readonly vatOurs: string;
     readonly feeSpread: string;
+    /** Beside the lowest price: it may hold a start fee, of which the API does not say whether there is one. */
+    readonly feeIn: string;
     readonly notCompared: string;
     readonly reasons: Readonly<Record<NotCompared, string>>;
     readonly noPrice: string;

@@ -84,7 +84,11 @@ const PAGE: Readonly<Record<EnergyKind, (lang: Lang, town: Town, o: TownEnergyAp
     if (t === null || (keptByReader(o.request) && !cameWhole(t))) return { state: "untold" };
     const { sites, points } = t.area;
     if (sites === 0) return none(lang, town);
-    return page("charging", lang, town, { description: fill(TOWN_ENERGY_WORDS[lang].charging.description, { town: town.name, sites: intl(lang, sites), points: intl(lang, points) }), ...townChargingHtml(lang, town.name, t) });
+    const c = TOWN_ENERGY_WORDS[lang].charging;
+    const counted = fill(c.description, { town: town.name, sites: intl(lang, sites), points: intl(lang, points) });
+    // the lowest prices are named where one is compared
+    const offer = t.area.prices.some((p) => p.lowest !== null) ? `${c.offer} ${c.offerBare}` : c.offerBare;
+    return page("charging", lang, town, { description: `${counted} ${offer}`, ...townChargingHtml(lang, town.name, t) });
   },
 };
 

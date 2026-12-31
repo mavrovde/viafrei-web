@@ -6,11 +6,9 @@
  */
 import { esc } from "@viafrei/design";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
-import { registerCreditHtml } from "../../shared/credit-lines.js";
 import { intl } from "../../shared/moments.js";
 import type { Lang } from "../../site/pages.js";
-import { sourceCredit } from "../../site/source-list.js";
-import { energyCard, plainList } from "./card.js";
+import { energyCard, plainList, registerLine } from "./card.js";
 import { TOWN_ENERGY_WORDS } from "./words.js";
 
 /** The register's source of the stations and their prices. */
@@ -29,7 +27,6 @@ function slotHtml(lang: Lang): string {
 /** The page's cards; `stations`: how many we know in the town. */
 export function townFuelHtml(lang: Lang, town: string, stations: number): string {
   const c = TOWN_ENERGY_WORDS[lang].fuel;
-  const credit = sourceCredit(FUEL_FAMILY);
-  const how = energyCard("known", fill(c.known, { town, n: intl(lang, stations) }), plainList([c.order, c.age, c.from].map((x) => esc(x))), credit === undefined ? "" : registerCreditHtml(credit, lang));
+  const how = energyCard("known", fill(c.known, { town, n: intl(lang, stations) }), plainList([c.order, c.age, c.from].map((x) => esc(x))), registerLine(lang, FUEL_FAMILY));
   return energyCard("prices", c.head, slotHtml(lang)) + how;
 }

@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: įkrovimas – pigios, artimos ir galingos stotelės",
     "name": "{town}: elektromobilių įkrovimas",
-    "description": "{town}: mums žinomos įkrovimo stotelės ({sites}) ir įkrovimo taškai ({points}). Mažiausios kainos be sutarties pagal galios klasę, artimiausios ir galingiausios stotelės.",
+    "description": "{town}: mums žinomos įkrovimo stotelės ({sites}) ir įkrovimo taškai ({points}).",
+    "offer": "Mažiausios mums žinomos kainos be sutarties.",
+    "offerBare": "Artimiausios ir galingiausios stotelės.",
     "known": "{town}: mums žinomos įkrovimo stotelės – {n}",
     "points": "Įkrovimo taškai: {n}",
     "power": "Didžiausia galia: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Pigiausia: {class}",
     "first": "Mažiausia mums žinoma vienkartinė kaina (įkrovimas be sutarties) šiame sąraše, galios klasė {class}, {date} duomenimis.",
     "share": "Kainą skelbia tik apie {p} % įkrovimo taškų; kiti gali būti pigesni, o su sutartimi galioja kitos kainos.",
-    "shareAll": "Visi šie įkrovimo taškai skelbia kainą; su sutartimi galioja kitos kainos.",
+    "shareAll": "Visi šie įkrovimo taškai skelbia kainą; kiti gali būti pigesni, o su sutartimi galioja kitos kainos.",
     "last": "Surikiuota pagal kWh kainą su PVM. Galioja kaina įkrovimo stotelėje.",
     "busy": "Stotelė, kurioje tiesioginiais duomenimis dabar nėra laisvo taško, sąraše yra žemiau.",
     "compared": "Palyginimo kaina: {p}/kWh su PVM",
     "vatOurs": "{vat} % PVM apskaičiavome mes",
     "feeSpread": "pradžios mokestis paskirstytas {kwh} kWh",
+    "feeIn": "įskaičiuotas galimas pradžios mokestis, paskirstytas {kwh} kWh",
     "notCompared": "Kaina žinoma, bet nelyginama",
     "reasons": {
       "tax_not_stated": "nenurodytas mokestis (PVM)",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Įkrovimo stotelės Vokietijoje: miestai ir žemės",
     "description": "Įkrovimo stotelės Vokietijoje: pigūs, artimi ir galingi įkrovimo taškai pagal miestus, su kaina be sutarties, jos data ir šaltiniu.",
-    "lead": "Pasirinkite miestą: jo puslapyje rasite mažiausias kainas be sutarties pagal galios klasę, artimiausias ir galingiausias stoteles. Bet kurią kitą vietovę rasite paieška viršuje.",
+    "lead": "Pasirinkite miestą: jo puslapyje rasite mažiausias mums žinomas kainas be sutarties pagal galios klasę, artimiausias ir galingiausias stoteles. Bet kurią kitą vietovę rasite paieška viršuje.",
     "largest": "Didžiausi miestai",
     "lands": "Kiti miestai pagal federalines žemes"
   }

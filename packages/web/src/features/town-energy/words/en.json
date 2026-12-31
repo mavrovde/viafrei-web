@@ -13,7 +13,9 @@
   "charging": {
     "title": "Charging in {town}: cheap, close and fast stations",
     "name": "Charging in {town}",
-    "description": "Charging in {town}: {sites} charging stations with {points} charge points we know. The cheapest prices without a contract by power class, the closest and the fastest.",
+    "description": "Charging in {town}: {sites} charging stations with {points} charge points we know.",
+    "offer": "The cheapest prices known to us without a contract.",
+    "offerBare": "The closest and the fastest.",
     "known": "Charging stations we know in {town}: {n}",
     "points": "Charge points: {n}",
     "power": "Highest power: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Cheapest: {class}",
     "first": "Cheapest ad hoc price known to us (charging without a contract) in this selection, power class {class}, as of {date}.",
     "share": "Only about {p}% of the charge points publish a price; others may be cheaper, and other prices apply with a contract.",
-    "shareAll": "All of these charge points publish a price; other prices apply with a contract.",
+    "shareAll": "All of these charge points publish a price; others may be cheaper, and other prices apply with a contract.",
     "last": "Sorted by price per kWh incl. VAT. The price at the charging station applies.",
     "busy": "A station where no point is free right now, according to its live status, is listed further down.",
     "compared": "Price for comparison: {p}/kWh incl. VAT",
     "vatOurs": "{vat}% VAT calculated by us",
     "feeSpread": "start fee spread over {kwh} kWh",
+    "feeIn": "any start fee is included, spread over {kwh} kWh",
     "notCompared": "Price known but not compared",
     "reasons": {
       "tax_not_stated": "tax information is missing",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Charging stations in Germany: cities and states",
     "description": "Find charging stations in Germany: cheap, close and fast charge points by city, with the price without a contract, its date and source.",
-    "lead": "Choose a city: its page names the cheapest prices without a contract by power class, and the closest and fastest charging stations. Find any other place with the search at the top.",
+    "lead": "Choose a city: its page names the cheapest prices known to us without a contract by power class, and the closest and fastest charging stations. Find any other place with the search at the top.",
     "largest": "Largest cities",
     "lands": "More cities by state"
   }

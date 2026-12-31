@@ -330,7 +330,7 @@ export function worldAnswer(path: string, q: URLSearchParams): WorldAnswer | und
   // a whole town (viafrei-web#358): its lists and the figures of all of it
   if (path === "/v1/charging-options" && q.has("ags")) {
     const c = townCharging(q)!;
-    return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, nextCursor: null, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf(c.area), area: c.area } };
+    return { data: c.rows, page: { limit: c.limit, hasMore: c.rows.length < c.total, nextCursor: null, total: c.total }, meta: { ...NO_NOTES, attribution: attributionOf([c.rows, { sources: c.area["sourceFamilies"] }]), area: c.area } };
   }
   if (path === "/v1/fuel-options" && q.has("ags")) return townFuel(q);
   if (path === "/v1/charging-options") {

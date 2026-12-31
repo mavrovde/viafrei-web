@@ -1,6 +1,6 @@
 {
   "fuel": {
-    "title": "Combustível barato em {town}: preços dos postos",
+    "title": "Combustível barato em {town}: preços que conhecemos",
     "name": "Combustível barato em {town}",
     "description": "Combustível barato em {town}: os postos que conhecemos ({n}), ordenados pelo preço de Super E10, Super E5 ou gasóleo. Cada preço aparece com a sua hora.",
     "known": "Postos de combustível que conhecemos em {town}: {n}",
@@ -13,7 +13,9 @@
   "charging": {
     "title": "Carregamento em {town}: postos baratos e próximos",
     "name": "Carregamento em {town}",
-    "description": "Carregamento em {town}: os postos ({sites}) e pontos de carregamento ({points}) que conhecemos. Os preços mais baixos sem contrato por classe de potência, os mais próximos e os mais potentes.",
+    "description": "Carregamento em {town}: os postos ({sites}) e pontos de carregamento ({points}) que conhecemos.",
+    "offer": "Os preços mais baixos que conhecemos sem contrato.",
+    "offerBare": "Os mais próximos e os mais potentes.",
     "known": "Postos de carregamento que conhecemos em {town}: {n}",
     "points": "Pontos de carregamento: {n}",
     "power": "Potência máxima: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Mais barato: {class}",
     "first": "Preço pontual mais baixo que conhecemos (carregamento sem contrato) nesta seleção, classe de potência {class}, à data de {date}.",
     "share": "Apenas cerca de {p} % dos pontos de carregamento publicam um preço; outros podem ser mais baratos, e com contrato aplicam-se outros preços.",
-    "shareAll": "Todos estes pontos de carregamento publicam um preço; com contrato aplicam-se outros preços.",
+    "shareAll": "Todos estes pontos de carregamento publicam um preço; outros podem ser mais baratos, e com contrato aplicam-se outros preços.",
     "last": "Ordenado por preço por kWh com IVA. Vale o preço no posto de carregamento.",
     "busy": "Um posto onde, segundo o estado em direto, nenhum ponto está livre agora aparece mais abaixo.",
     "compared": "Preço para comparação: {p}/kWh com IVA",
     "vatOurs": "IVA de {vat} % calculado por nós",
     "feeSpread": "taxa de início repartida por {kwh} kWh",
+    "feeIn": "inclui a eventual taxa de início, repartida por {kwh} kWh",
     "notCompared": "Preço conhecido, mas não comparado",
     "reasons": {
       "tax_not_stated": "falta a indicação do imposto",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Postos de carregamento na Alemanha: cidades e estados",
     "description": "Encontrar postos de carregamento na Alemanha: pontos baratos, próximos e potentes por cidade, com o preço sem contrato, a data e a fonte.",
-    "lead": "Escolha uma cidade: a sua página indica os preços mais baixos sem contrato por classe de potência e os postos mais próximos e mais potentes. Qualquer outra localidade encontra-se com a pesquisa no topo.",
+    "lead": "Escolha uma cidade: a sua página indica os preços mais baixos que conhecemos sem contrato por classe de potência e os postos mais próximos e mais potentes. Qualquer outra localidade encontra-se com a pesquisa no topo.",
     "largest": "Maiores cidades",
     "lands": "Mais cidades por estado"
   }

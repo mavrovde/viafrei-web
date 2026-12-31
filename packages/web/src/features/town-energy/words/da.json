@@ -1,6 +1,6 @@
 {
   "fuel": {
-    "title": "Billigt brændstof i {town}: priser på tankstationer",
+    "title": "Billigt brændstof i {town}: priser på kendte stationer",
     "name": "Billigt brændstof i {town}",
     "description": "Billigt brændstof i {town}: de tankstationer, vi kender ({n}), sorteret efter prisen på Super E10, Super E5 eller diesel. Hver pris vises med sit tidspunkt.",
     "known": "Tankstationer, vi kender i {town}: {n}",
@@ -13,7 +13,9 @@
   "charging": {
     "title": "Opladning i {town}: billige og nære stationer",
     "name": "Opladning i {town}",
-    "description": "Opladning i {town}: de ladestationer ({sites}) og ladepunkter ({points}), vi kender. De laveste priser uden kontrakt efter effektklasse, de nærmeste og de kraftigste.",
+    "description": "Opladning i {town}: de ladestationer ({sites}) og ladepunkter ({points}), vi kender.",
+    "offer": "De laveste priser uden kontrakt, som vi kender.",
+    "offerBare": "De nærmeste og de kraftigste.",
     "known": "Ladestationer, vi kender i {town}: {n}",
     "points": "Ladepunkter: {n}",
     "power": "Højeste effekt: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Billigst: {class}",
     "first": "Laveste ad hoc-pris, vi kender (opladning uden kontrakt), i dette udvalg, effektklasse {class}, pr. {date}.",
     "share": "Kun omkring {p} % af ladepunkterne offentliggør en pris; andre kan være billigere, og med kontrakt gælder andre priser.",
-    "shareAll": "Alle disse ladepunkter offentliggør en pris; med kontrakt gælder andre priser.",
+    "shareAll": "Alle disse ladepunkter offentliggør en pris; andre kan være billigere, og med kontrakt gælder andre priser.",
     "last": "Sorteret efter pris pr. kWh inkl. moms. Prisen ved ladestanderen gælder.",
     "busy": "En station, hvor intet punkt er ledigt lige nu ifølge livestatus, står længere nede.",
     "compared": "Pris til sammenligning: {p}/kWh inkl. moms",
     "vatOurs": "{vat} % moms beregnet af os",
     "feeSpread": "startgebyr fordelt på {kwh} kWh",
+    "feeIn": "inkl. et eventuelt startgebyr fordelt på {kwh} kWh",
     "notCompared": "Pris kendt, men ikke sammenlignet",
     "reasons": {
       "tax_not_stated": "oplysning om moms mangler",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Ladestationer i Tyskland: byer og delstater",
     "description": "Find ladestationer i Tyskland: billige, nære og kraftige ladepunkter efter by, med prisen uden kontrakt, dato og kilde.",
-    "lead": "Vælg en by: dens side viser de laveste priser uden kontrakt efter effektklasse og de nærmeste og kraftigste ladestationer. Alle andre steder findes med søgningen øverst.",
+    "lead": "Vælg en by: dens side viser de laveste priser uden kontrakt, vi kender, efter effektklasse og de nærmeste og kraftigste ladestationer. Alle andre steder findes med søgningen øverst.",
     "largest": "Største byer",
     "lands": "Flere byer efter delstat"
   }

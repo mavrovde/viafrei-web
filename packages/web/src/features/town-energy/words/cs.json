@@ -13,7 +13,9 @@
   "charging": {
     "title": "{town}: nabíjení – levné, blízké a výkonné stanice",
     "name": "{town}: nabíjení elektromobilů",
-    "description": "{town}: nabíjecí stanice ({sites}) a nabíjecí body ({points}), které známe. Nejnižší ceny bez smlouvy podle výkonové třídy, nejbližší a nejvýkonnější.",
+    "description": "{town}: nabíjecí stanice ({sites}) a nabíjecí body ({points}), které známe.",
+    "offer": "Nejnižší nám známé ceny bez smlouvy.",
+    "offerBare": "Nejbližší a nejvýkonnější.",
     "known": "{town}: nabíjecí stanice, které známe – {n}",
     "points": "Nabíjecí body: {n}",
     "power": "Nejvyšší výkon: {kw}",
@@ -27,12 +29,13 @@
     "cheapest": "Nejlevnější: {class}",
     "first": "Nejnižší nám známá jednorázová cena (nabíjení bez smlouvy) v tomto výběru, výkonová třída {class}, stav k {date}.",
     "share": "Cenu zveřejňuje jen asi {p} % nabíjecích bodů; jiné mohou být levnější a se smlouvou platí jiné ceny.",
-    "shareAll": "Všechny tyto nabíjecí body zveřejňují cenu; se smlouvou platí jiné ceny.",
+    "shareAll": "Všechny tyto nabíjecí body zveřejňují cenu; jiné mohou být levnější a se smlouvou platí jiné ceny.",
     "last": "Seřazeno podle ceny za kWh s DPH. Platí cena u nabíjecí stanice.",
     "busy": "Stanice, kde podle aktuálního stavu právě není volný žádný bod, je v seznamu níže.",
     "compared": "Cena pro srovnání: {p}/kWh s DPH",
     "vatOurs": "DPH {vat} % jsme dopočítali",
     "feeSpread": "startovací poplatek rozpočítán na {kwh} kWh",
+    "feeIn": "včetně případného startovacího poplatku rozpočítaného na {kwh} kWh",
     "notCompared": "Cena známá, ale neporovnaná",
     "reasons": {
       "tax_not_stated": "chybí údaj o dani",
@@ -53,7 +56,7 @@
   "overview": {
     "title": "Nabíjecí stanice v Německu: města a spolkové země",
     "description": "Nabíjecí stanice v Německu: levné, blízké a výkonné nabíjecí body podle měst, s cenou bez smlouvy, jejím datem a zdrojem.",
-    "lead": "Vyberte město: jeho stránka uvádí nejnižší ceny bez smlouvy podle výkonové třídy a nejbližší a nejvýkonnější stanice. Každé jiné místo najdete vyhledáváním nahoře.",
+    "lead": "Vyberte město: jeho stránka uvádí nejnižší nám známé ceny bez smlouvy podle výkonové třídy a nejbližší a nejvýkonnější stanice. Každé jiné místo najdete vyhledáváním nahoře.",
     "largest": "Největší města",
     "lands": "Další města podle spolkových zemí"
   }
