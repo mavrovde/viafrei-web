@@ -244,6 +244,39 @@ its list does not name the release before it, that release is taken too, three a
 one, or cannot read it, is refused. Before the tags move, `scripts/carried-stylesheet.sh` asks the built image for the
 stylesheets of the releases it carried.
 
+### The shared folder
+
+During a switch two releases serve at once, and an instance of the older one cannot have the files of the newer in its
+image. So the instances share a folder (`WEB_SHARED_ASSETS_DIR`, a volume of the deployment):
+
+- **Before an instance serves**, a step of its own runs the same image and command with the argument `publish-assets`
+  and the volume writable (`packages/web/src/server/publish-assets.ts`). It puts the release's `/_a/` files there, never over another content
+  under the same name, and removes the files that no kept release names. Kept are the releases of the last
+  `WEB_SHARED_ASSETS_KEEP_DAYS` days, a release's days beginning when another one takes its place, and always the
+  `WEB_SHARED_ASSETS_KEEP_RELEASES` started last: after a rollout that was taken back the serving release is not
+  started again, and must not count as replaced.
+- **The site** has the volume read-only (`packages/web/src/server/shared-assets.ts`). It answers its own files from its
+  own image, always, and asks the folder only for a name it does not have.
+- **A folder that is missing, full or slow stops nothing.** The step says in the log what it could not do
+  (`shared_assets_publish`, level 50) and ends well: a second process does the work, and is killed after
+  `WEB_SHARED_ASSETS_PUBLISH_MAX_MS`, also while the folder hangs. The site answers another
+  release's file with a 503 when the folder fails, and with the 404 of any unknown name when the folder has no such file.
+  While a read of the folder has not ended in its time, the site does not ask the folder again.
+
+The folder needs a file system with hard links, and every instance must reach it: a volume of the node is enough on one
+node; with more nodes it has to be one that many nodes can mount at once.
+
+The first release with the folder publishes what it carried as well, so the folder holds the releases before it from its
+first day. An instance of a release before that one does not read the folder: the first switch is as every switch was.
+
+**The carry stays beside the folder for one release.** To remove it after that: delete `scripts/carry-previous.sh`,
+`scripts/carried-stylesheet.sh`, `packages/web/scripts/carry-assets.ts` and their tests; in `release.yml` the steps
+that find the earlier files and that ask the image for their stylesheets, with the `build-contexts` entry and the
+`WEB_ASSETS_PREVIOUS` argument; in `ci.yml` the self-test's step; in the `Dockerfile` the stage `web-assets-previous`
+and the carry's three instructions; and the section above this one. A deployment without the folder needs the carry.
+
+### What may be kept
+
 Only a file that was sent may be kept by a browser or a cache in front: any other answer under `/_a/` is `no-store`
 (`packages/web/src/server/assets.ts`).
 

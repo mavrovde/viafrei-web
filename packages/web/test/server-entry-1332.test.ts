@@ -8,11 +8,14 @@
  * The pre-fix build closed it at 5 s.
  */
 import { createServer, type Server } from "node:http";
+import type { AddressInfo } from "node:net";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HEADERS_TIMEOUT_MS, KEEP_ALIVE_TIMEOUT_MS } from "@viafrei/design/http-idle";
+import { setLogSink } from "../src/lib/log.js";
+import type * as SharedAssets from "../src/server/shared-assets.js";
 
 const PKG = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -185,6 +188,61 @@ describe("#1332: the shell's server entry", () => {
     } finally {
       for (const k of Object.keys(process.env)) if (!(k in before)) delete process.env[k];
       Object.assign(process.env, before);
+      exit.mockRestore();
+      err.mockRestore();
+    }
+  });
+
+  it("shares the folder of the browser files when one is set: the names it has not got itself are read there", async () => {
+    vi.resetModules();
+    adapter.mode = "standalone";
+    vi.stubEnv("ASTRO_NODE_AUTOSTART", undefined);
+    vi.stubEnv("WEB_SHARED_ASSETS_DIR", "/shared");
+    const { withSharedAssets } = await (vi.importActual("../src/server/shared-assets.js") as Promise<typeof SharedAssets>);
+    const asked: string[] = [];
+    const own: string[] = [];
+    vi.doMock("../src/server/shared-assets.js", () => ({
+      withSharedAssets,
+      sharedAssets: (_: unknown, ownDir: string) => {
+        own.push(ownDir);
+        return Promise.resolve({ own: new Set(["own.js"]), read: (name: string) => (asked.push(name), Promise.resolve(Buffer.from("shared"))), retryAfterS: 1 });
+      },
+    }));
+    try {
+      await import("../src/server/entry.js");
+      expect(own).toEqual([join(PKG, "src/client/_a")]); // in the build: dist/client/_a beside dist/server
+      const [server] = adapter.started;
+      await new Promise<void>((r) => server!.listen(0, "127.0.0.1", r));
+      const r = await fetch(`http://127.0.0.1:${String((server!.address() as AddressInfo).port)}/_a/other.js`);
+      // the rule for browser files holds for these too
+      expect([await r.text(), r.headers.get("cache-control"), asked]).toEqual(["shared", "public, max-age=31536000, immutable", ["other.js"]]);
+      await new Promise((r2) => server!.close(r2));
+    } finally {
+      vi.doUnmock("../src/server/shared-assets.js");
+    }
+  });
+
+  it("with `publish-assets` it serves nothing: it ends well whatever the folder is, and with 1 for a setting it cannot take", async () => {
+    const exit = vi.spyOn(process, "exit").mockImplementation((() => undefined) as never);
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const restore = setLogSink(() => undefined);
+    const argv = process.argv;
+    process.argv = [argv[0]!, "entry.mjs", "publish-assets", "work"];
+    try {
+      adapter.mode = "standalone";
+      for (const [dir, code] of [["", 0], ["/dev/null/shared", 0], ["shared", 1]] as const) {
+        vi.resetModules();
+        exit.mockClear();
+        vi.stubEnv("ASTRO_NODE_AUTOSTART", undefined);
+        vi.stubEnv("WEB_SHARED_ASSETS_DIR", dir);
+        await import("../src/server/entry.js");
+        expect(exit.mock.calls, dir).toEqual([[code]]);
+        expect(adapter.started).toHaveLength(0);
+      }
+      expect(String(err.mock.lastCall?.[0])).toMatch(/^viafrei-web: refusing to start: WEB_SHARED_ASSETS_DIR must be/u);
+    } finally {
+      process.argv = argv;
+      restore();
       exit.mockRestore();
       err.mockRestore();
     }

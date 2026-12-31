@@ -440,6 +440,7 @@
   "packages/web/test/shard-arg.test.ts": 0.1,
   "packages/web/test/shard-plan.test.ts": 0.1,
   "packages/web/test/share-alike-note-449.test.ts": 0.1,
+  "packages/web/test/shared-assets.test.ts": 5,
   "packages/web/test/shared-json.test.ts": 6.6,
   "packages/web/test/shared-parts.test.ts": 0.1,
   "packages/web/test/shell-env-shared.test.ts": 0.1,

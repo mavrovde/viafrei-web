@@ -63,6 +63,8 @@ describe("a shared helper is written once", () => {
     ["esc", "const escapeAttr = (s: string) => s.replace(/&/g, \"&amp;\").replace(/\"/g, \"&quot;\").replace(/</g, \"&lt;\").replace(/>/g, \"&gt;\");"],
     ["unescapeAttr", "const u = (s: string) => s.replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').replace(/&lt;/g, \"<\").replace(/&gt;/g, \">\").replace(/&amp;/g, \"&\");"],
     ["anyText", "const read = { text(v: unknown): string | null { return typeof v === \"string\" ? v : null; } };"],
+    ["nonBlank", "function a(v: unknown) { type T = string; return typeof v !== \"string\" || v.trim() === \"\" ? null : (v as T); }"],
+    ["nonBlank", "function a(v: unknown) { interface T { readonly of: string } const t: T | null = typeof v !== \"string\" || v.trim() === \"\" ? null : { of: v }; return t === null ? null : t.of; }"],
     ["metresBetween", readFileSync(join(src, "shared", "geo.ts"), "utf8").replaceAll("metresBetween", "far")],
   ])("%s, in another spelling, is refused", (name, code) => {
     expect(copiesIn("x.ts", code).map((c) => c.split(" = ")[1])).toContain(name);
