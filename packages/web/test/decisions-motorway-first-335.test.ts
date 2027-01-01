@@ -66,6 +66,7 @@ describe("since or until when a report holds", () => {
     ["a phase that begins later says so without a closure", "roadworks", { ...span(-5, 9), ...phase(hours(1), hours(3), "not_begun") }, "ab 13:00"],
     ["a phase says its own time, not the works'", "roadworks", { ...span(-5, 9), ...phase(hours(-1), hours(3)) }, "seit 11:00 bis 15:00"],
     ["a phase without a start says its end alone", "roadworks", { ...span(-5, 9), ...phase(null, hours(3)) }, "bis 15:00"],
+    ["a jam whose phase states no start says none", "jams", { ...span(-5, 9), ...phase(null, hours(3)) }, ""],
     ["a phase whose end is reached says no end", "roadworks", { ...span(-5, 9), ...phase(hours(-3), hours(-1)) }, ""],
   ])("%s", (_, card, s, said) => {
     const when = whenOfRow("de", card, report(card, s).s, NOON);

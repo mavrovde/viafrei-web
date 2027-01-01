@@ -74,18 +74,16 @@ export function stretchOf(position: unknown): string | null {
   return t === "" ? null : t;
 }
 
-/** Since or until when a report holds, as the first block says it. */
+/** Since or until when a report that has begun holds, as the first block says it. */
 function whenOf(lang: Lang, card: PlacedReport["card"], from: Date, until: Date | null, now: Date): Exclude<TopItem["when"], undefined> {
   const h = PAGE_HEAD_COPY[lang];
   const since = (d: Date): string => esc(fill(h.since, { t: berlinWhen(lang, d, now) }));
   const till = (d: Date): string => esc(fill(h.until, { t: berlinWhen(lang, d, now) }));
-  // a start nobody states (no date) has not begun
-  const begun = from.getTime() <= now.getTime();
-  // a jam says since when; a closure or works with an end says since when too, once it has begun, so a long one reads as long
-  if (card === "jams") return begun ? raw(since(from)) : null;
+  // a jam says since when; a closure or works with an end says since when too, so a long one reads as long; a start nobody states (no date) is not said
+  if (card === "jams") return Number.isNaN(from.getTime()) ? null : raw(since(from));
   if (until === null) return null;
   const works = card === "closures" || card === "roadworks";
-  return works && begun && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
+  return works && from < until ? [raw(since(from)), raw(till(until))] : raw(till(until));
 }
 
 /** `whenOf` for a report: its phase's own time where the answer states one (its words are the phase's), and from when one that has not begun. */
