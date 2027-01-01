@@ -30,7 +30,7 @@ function propertiesOf(s: unknown): readonly string[] {
 const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonly own?: readonly string[]; readonly unsent?: readonly string[] }>> = {
   "facts/facts.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "NeedPlace", "Poi", "ChargingSite", "OSMFuelStation", "FuelStation", "StationStaff", "OpeningTimes", "OpeningException"] },
   "facts/html.ts": { of: [], own: ["free", "paid"] },
-  "facts/kind.ts": { of: [], own: ["amenity", "de", "kind", "needs", "words"] },
+  "facts/kind.ts": { of: [], own: ["amenity", "de", "group", "kind", "needs", "words"] },
   "facts/name.ts": { of: ["ParkingSite", "OSMCarPark", "MotorwayCarPark", "NeedPlace", "Poi", "PoiPicked", "OSMFuelStation"], own: ["operator_withheld", "operator_private"] },
   "facts/rule.ts": { of: ["OSMCarPark", "MotorwayCarPark", "Poi", "PoiPicked"] },
   "facts/table.ts": { of: [], own: ["charging_station", "fuel", "open", "parking", "payment", "supermarket", "toilets", "wheelchair"] },

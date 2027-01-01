@@ -306,7 +306,7 @@ describe("a car park without a name", () => {
   it("lies near a street, wherever it is listed", () => {
     expect(text(mappedItem("de", UNNAMED, AT, NOW))).toMatch(/^Parkplatz, nahe Bahnhofstraße\s?, Betreiber unbekannt · öffentlich · /u);
     expect(text(osmParkingHtml("en", read({}), [UNNAMED], NOW))).toMatch(/Parking, near Bahnhofstraße\s?, operator unknown · public/u);
-    expect(text(mappedItem("de", { ...UNNAMED, nearStreet: null }, AT, NOW))).toMatch(/^Parkplatz, nähere Angaben unbekannt · öffentlich/u);
+    expect(text(mappedItem("de", { ...UNNAMED, nearStreet: null }, AT, NOW))).toMatch(/^Parkplatz, Betreiber unbekannt · öffentlich/u);
     const hit = poiHits("de", read([{ ...POI, ...UNNAMED, kind: "parking", id: 5, place: "Alsdorf" }]), parseSearchQuery("Bahnhofstraße")!);
     expect(hit).toMatchObject([{ name: "Parkplatz, nahe Bahnhofstraße, Betreiber unbekannt", where: ["öffentlich", "Alsdorf"] }]);
   });

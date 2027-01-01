@@ -25,6 +25,8 @@ export type Called = {
   /** Its own street, with its number. */
   readonly street: string | null;
   readonly nearStreet: string | null;
+  /** The row states anything else of it: its hours, a price, who may use it. */
+  readonly more: boolean;
 };
 
 export function operatorMarkOf(x: Row): OperatorMark | null {
@@ -39,6 +41,22 @@ function streetOf(x: Row): string | null {
   return street === null ? null : [street, str(a["number"] ?? a["houseNo"] ?? a["houseNumber"])].filter((t) => t !== null).join(" ");
 }
 
+/** What a row may state of a place beside its name, its operator and where it is. */
+const MORE = ["openingHours", "fee", "maxStay", "maxHeight", "payment", "capacityTotal", "capacityDisabled", "capacityTruck", "occupancy", "forecast", "amenities", "wheelchair", "cuisine", "phone", "website", "note", "whoMayPark", "forVehicles",
+  "openingState", "openUntil", "opensAt", "addressText", "access", "terms", "chargePoints", "summary", "bestPrice", "bay", "prices"] as const;
+/** Members that say nothing of the place: why there is no operator, whose reading it is and of when. */
+const ASIDE: ReadonlySet<string> = new Set(["operator_withheld", "operator_private", "sourceFamily", "observedAt", "unchangedSince", "asOf"]);
+/** Members whose "no" is a fact too: nothing is charged, no card is needed. */
+const NO_COUNTS: ReadonlySet<string> = new Set(["charged", "card", "free", "open247", "public"]);
+const UNSAID: ReadonlySet<unknown> = new Set(["unknown", "not_stated"]);
+/** Whether a value says anything: an empty text and "unknown" do not, nor a list or an object of nothing else. */
+function says(v: unknown, name = ""): boolean {
+  if (Array.isArray(v)) return v.some((x) => says(x));
+  if (typeof v === "object" && v !== null) return Object.entries(v).some(([k, x]) => !ASIDE.has(k) && says(x, k));
+  if (typeof v === "boolean") return v || NO_COUNTS.has(name);
+  return typeof v === "number" || (str(v) !== null && !UNSAID.has(v));
+}
+
 /** `kind`: that of a list which holds one kind alone, whose rows do not state it. */
 export const calledOf = (x: Row, kind: string | null = str(x["kind"])): Called => ({
   name: str(x["name"]),
@@ -48,6 +66,7 @@ export const calledOf = (x: Row, kind: string | null = str(x["kind"])): Called =
   mark: operatorMarkOf(x),
   street: streetOf(x),
   nearStreet: str(x["nearStreet"]),
+  more: MORE.some((k) => says(x[k])) || says(x["moreFacts"]),
 });
 
 /** What the line of a list says already beside the name. */
@@ -56,11 +75,11 @@ type Part = { readonly text: string; readonly html: string };
 const word = (text: string): Part => ({ text, html: esc(text) });
 const proper = (text: string): Part => ({ text, html: nameHtml(text) });
 
-/** Where nobody is named: that it is withheld or private, else that it is unknown, and without a street that the details are. */
+/** Where nobody is named: that it is withheld or private, else that it is unknown; that the details are, where nothing at all is stated of the place. */
 function unsaidOf(lang: Lang, c: Called): Part {
   const w = BLOCKS_COPY[lang].facts.unnamed;
   if (c.mark !== null) return word(w[c.mark]);
-  return word(c.street === null && c.nearStreet === null ? w.details : w.operator);
+  return word(c.street === null && c.nearStreet === null && !c.more ? w.details : w.operator);
 }
 function whereOf(lang: Lang, c: Called, beside: Beside): readonly Part[] {
   if (c.street !== null) return beside.street === true ? [] : [proper(c.street)];

@@ -36,6 +36,11 @@ describe("what a place is called", () => {
     ["with a street near it", { operator: "Postbank", nearStreet: "Domstraße" }, "Geldautomat, Postbank, nahe Domstraße"],
     ["nobody stated, with a street", { nearStreet: "Domstraße" }, "Geldautomat, nahe Domstraße, Betreiber unbekannt"],
     ["nobody stated, nor a street", {}, "Geldautomat, nähere Angaben unbekannt"],
+    ["with its hours alone: the details are not unknown, its operator is", { openingHours: { alwaysOpen: true, times: [], text: null } }, "Geldautomat, Betreiber unbekannt"],
+    ["with a price alone", { fee: { charged: false, text: null } }, "Geldautomat, Betreiber unbekannt"],
+    ["with whom it is for alone", { whoMayPark: ["customers"] }, "Geldautomat, Betreiber unbekannt"],
+    ["with a fact of its kind alone", { moreFacts: { level: "1" } }, "Geldautomat, Betreiber unbekannt"],
+    ["with every field there and none stated", { openingHours: null, fee: { charged: null, text: "" }, payment: { accepted: [], refused: [] }, maxStay: { unlimited: false, minutes: null }, whoMayPark: [], wheelchair: null, capacityTotal: null, moreFacts: {} }, "Geldautomat, nähere Angaben unbekannt"],
     ["one withheld", { nearStreet: "Domstraße", ...WITHHELD }, "Geldautomat, nahe Domstraße, Betreiber wird nicht angezeigt"],
     ["one withheld without a street", WITHHELD, "Geldautomat, Betreiber wird nicht angezeigt"],
     ["one run privately", PRIVATE, "Geldautomat, privat betrieben"],
@@ -60,7 +65,7 @@ describe("what a place is called", () => {
   });
   it("a kind by its value, else a shop of any word, else a place", () => {
     const of = (kind: string | null, category: string | null = null): string => kindWord("de", kind, category);
-    expect([of("post_office", "amenity"), of("amenity=playground"), of("leisure=pitch"), of("parking"), of("shop=anime"), of("anime", "shop"), of("amenity=x"), of(null), of("constructor")]).toEqual(["Post", "Spielplatz", "Sportplatz", "Parkplatz", "Geschäft", "Geschäft", "Ort", "Ort", "Ort"]);
+    expect([of("post_office", "amenity"), of("amenity=playground"), of("leisure=pitch"), of("parking"), of("shop=anime"), of("anime", "shop"), of("amenity=x"), of(null), of("constructor")]).toEqual(["Post", "Spielplatz", "Sportplatz", "Parkplatz", "Geschäft", "Geschäft", "Einrichtung", "Ort", "Ort"]);
   });
 });
 
@@ -98,6 +103,11 @@ describe("every list keeps a place without a name", () => {
   it("the search", () => {
     const hits = poiHits("de", answer([atm({ id: 7, category: "amenity", kind: "atm", operator: "Sparkasse KölnBonn", place: "Köln" })], ["osm"]), parseSearchQuery("Sparkasse")!);
     expect(hits.map((h) => [h.name, h.where, h.href])).toEqual([["Geldautomat, Sparkasse KölnBonn", ["Köln"], "/de?at=poi:7"]]);
+  });
+  it("the search says what kind it is, and a place with a name keeps its name alone", () => {
+    const row = (o: Row): Row => atm({ id: 7, category: "amenity", kind: "cinema", place: "Köln", ...o });
+    const hits = poiHits("de", answer([row({}), row({ id: 8, category: "office", kind: "x" }), row({ id: 9, name: "Kino am Ring" })], ["osm"]), parseSearchQuery("Kino Köln")!);
+    expect(hits.map((h) => h.name)).toEqual(["Kino, nähere Angaben unbekannt", "Büro, nähere Angaben unbekannt", "Kino am Ring"]);
   });
   it("what lies near a car park: the kind stands in its line already", () => {
     const near = (o: Row): Row => ({ kind: "toilet", name: null, distanceM: 120, location: null, ...o });
