@@ -1,7 +1,7 @@
 /** The low-emission zone beside a place's cards: which sentence an answer gives, the zone's name, distance and date; then the named point and the quiet block. */
 import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
-import { BLOCKS_COPY } from "../src/blocks/copy.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { namedPointOf, quietHtml, zoneDistance, zoneHtml } from "../src/blocks/place-cards.js";
 import { type Lang, LIVE_LANGS } from "../src/site/pages.js";
 import { answer, credit, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
@@ -149,8 +149,10 @@ describe("who may drive in", () => {
   const BUY = { ...ENTRY, id: "lez.where_to_buy", text: "Die Plakette gibt es bei Zulassungsstellen.", legalBasis: "§ 3 35. BImSchV" };
   const OTHER = { ...ENTRY, id: "lez.price", text: "5 €." };
   const CITY = { name: "Kassel", covered: true, plakette: "green" };
-  /** The sentences after the entry's. */
-  const rules = (list: unknown, { lang = "de", more = {} }: { readonly lang?: Lang; readonly more?: Row } = {}): string[] => said({ zoneCity: CITY, rules: list, ...more }, { lang }).slice(1);
+  /** The sentences after the entry's, the day they were read last. */
+  const dated = (list: unknown, lang: Lang = "de"): string[] => said({ zoneCity: CITY, rules: list, reviewedOn: "2026-09-19" }, { lang }).slice(1);
+  const rules = (list: unknown, { lang = "de" }: { readonly lang?: Lang } = {}): string[] => dated(list, lang).slice(0, -1);
+  const day = (d: string): string => fill(BLOCKS_COPY.de.place.zone.reviewed, { d });
   const own = (lang: Lang): string[] => [BLOCKS_COPY[lang].place.zone.plaque];
 
   it("the API's rules in their order here, each with its provision, whatever else the topic holds", () => {
@@ -166,6 +168,13 @@ describe("who may drive in", () => {
   ])("the site's one sentence for %s", (_, list) => expect(rules(list)).toEqual(own("de")));
   it("a rule read on the day of the exemption counts; an older one beside it is left out", () => {
     expect(rules([{ ...ENTRY, reviewedOn: "2026-10-01", legalBasis: null }, { ...FOREIGN, reviewedOn: "2026-09-19" }])).toEqual([ENTRY.text]);
+  });
+
+  it("the day is the oldest of the rules shown, whatever older rule the topic holds; the site's own sentence has its own", () => {
+    expect(dated([{ ...OTHER, reviewedOn: "2026-09-19" }, ENTRY, BUY]).at(-1)).toBe(day("1. Januar 2027"));
+    expect(dated([ENTRY, { ...FOREIGN, reviewedOn: "2026-09-19" }]).at(-1)).toBe(day("1. Januar 2027"));
+    expect(dated([ENTRY, { ...FOREIGN, reviewedOn: "2026-12-05" }, { ...BUY, reviewedOn: "2026-12-20" }]).at(-1)).toBe(day("5. Dezember 2026"));
+    expect(dated([{ ...ENTRY, reviewedOn: "2026-09-19" }])).toEqual([...own("de"), day("1. Januar 2027")]);
   });
 
   const told = (x: Row, text: string, state = "done"): Row => ({ ...x, textTranslation: { state, language: "ru", text: state === "done" ? text : null, machine: false } });
@@ -199,8 +208,13 @@ describe("the zone's block", () => {
     expect(words(zoneHtml("de", null, "Kassel", false))).toBe(`${BLOCKS_COPY.de.place.zone.head} ${BLOCKS_COPY.de.mw.cards.unread}`);
   });
   it("its review date, its question and its credits", () => {
-    const html = block(verdict(INSIDE, [ZONE], { reviewedOn: "2026-12-01" }));
-    expect(said(verdict(INSIDE, [ZONE], { reviewedOn: "2026-12-01" }))).toEqual([IN, "Geprüft am 1. Dezember 2026 · Informativ, keine Rechtsberatung."]);
+    // the day the entry was read; the topic's own day, which counts rules the block does not show, never
+    const more = { reviewedOn: "2026-09-19", zoneCity: { name: "Kassel", covered: true, plakette: null, zone: "Aufgehoben.", source: "Stadt", reviewedOn: "2026-12-01" } };
+    const html = block(verdict(INSIDE, [ZONE], more));
+    expect(said(verdict(INSIDE, [ZONE], more)).at(-1)).toBe("Geprüft am 1. Dezember 2026 · Informativ, keine Rechtsberatung.");
+    expect(said(verdict(INSIDE, [ZONE], { reviewedOn: "2026-09-19" }))).toEqual([IN]);
+    // an entry that says nothing has no day
+    expect(said(verdict(INSIDE, [ZONE], { zoneCity: { ...more.zoneCity, zone: null } }))).toEqual([IN]);
     expect(ask(html)).toBe("Welche Regeln gelten für die Umweltzone in Kassel?");
     expect(words(html)).toContain("Amt uba");
   });
