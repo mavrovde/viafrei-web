@@ -204,13 +204,15 @@ describe("a town's page", () => {
 
 describe("a station's page", () => {
   type Input = Parameters<typeof stationFirstHtml>[1];
-  const said = (o: Partial<Input>): string => text(first(stationFirstHtml("de", { slug: "x", ampel: { lamp: "green", reasons: [], lines: [] }, stand: "", lifts: { out: 0, units: 2 }, alerts: 0, roads: nothing, gap: false, departures: [], hasPlatforms: false, cards: { board: "", lifts: "", alerts: "" }, lead: "", ...o }, NOW), ".statusline__text")!).replace(/ · $/u, "");
+  const said = (o: Partial<Input>): string => text(first(stationFirstHtml("de", { slug: "x", ampel: { lamp: "green", reasons: [], lines: [] }, stand: "", lifts: { out: 0, units: 2 }, alerts: 0, roads: nothing, roadsAhead: null, gap: false, departures: [], hasPlatforms: false, cards: { board: "", lifts: "", alerts: "" }, lead: "", ...o }, NOW), ".statusline__text")!).replace(/ · $/u, "");
   it.each<readonly [string, Partial<Input>, string]>([
     ["truly quiet", {}, C.station.rail.green],
     ["a message it lists", { alerts: 2 }, "Störungsmeldungen: 2"],
     ["a lift out of service", { lifts: { out: 1, units: 2 } }, fill(C.stationTop.lifts, { n: 1 })],
     ["a report on the roads around", { roads: { ...nothing, closures: 1 } }, "Straßen: 1 Sperrung"],
+    ["only messages still to come on the roads around", { roadsAhead: "12:00" }, fill(C.mw.ampel.greenListed, { t: "12:00" })],
     ["a missing source", { gap: true }, NOTE],
+    ["a missing source beside messages still to come", { gap: true, roadsAhead: "12:00" }, NOTE],
     ["a lamp with a reason", { ampel: { lamp: "yellow", reasons: [{ kind: "platform", n: 3 }], lines: [] } }, "Gleiswechsel: 3"],
   ])("%s", (_, o, wanted) => expect(said(o)).toBe(wanted));
 });

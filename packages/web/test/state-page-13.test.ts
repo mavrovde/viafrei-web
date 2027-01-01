@@ -171,7 +171,7 @@ describe("the Land page from the API", () => {
     ]);
     // one read of each, by the Land's code; no fuel operation asked
     const q = (id: string) => m.calls.filter((c) => c.operationId === id).map((c) => `${c.url.pathname}?${c.url.searchParams.toString()}`);
-    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&starting=true&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
+    expect(q("listStateRoadConditions").sort()).toEqual([`/v1/states/05/road-conditions?kinds=jam&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=roadworks%2Cclosure&horizon_days=7&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&starting=true&lang=de`, `/v1/states/05/road-conditions?road_class=motorway&limit=${String(STATE_LIMITS.situations)}&lang=de`, `/v1/states/05/road-conditions?kinds=closure&road_class=motorway&limit=${String(STATE_LIMITS.situations)}&min_age_h=24&lang=de`].sort());
     expect(q("getNationalSummary")).toEqual(["/v1/germany?lang=de"]);
     expect(q("listStateServiceAlerts")).toEqual([`/v1/states/05/service-alerts?limit=${String(STATE_LIMITS.alerts)}&lang=de`]);
     expect(q("listStateWeatherWarnings")).toEqual(["/v1/states/05/weather?lang=de"]);
@@ -513,7 +513,7 @@ describe("the Land's roadworks of the week and its most affected stations (the m
   const sit = (id: string, road: string, from: string, family = "autobahn", kind = "roadworks") => ({ id, kind, severity: null, road, roadType: "motorway", direction: "unknown", directionText: null, location: { lat: 51, lon: 7 }, validity: { from, until: null }, lanes: null, delayMin: null, lengthM: null, headline: `${road} Beispielbaustelle ${id}`, description: null, textLanguage: "de", subtitle: null, blocked: false, closureScope: null, position: null, sourceFamily: family });
   const W = BLOCKS_COPY.de.state;
 
-  it("lists the roadworks that begin after now and within seven days, the earliest first, five shown and the rest counted", () => {
+  it("lists the roadworks and closures that begin after now and within seven days, the earliest first, five shown and the rest counted", () => {
     const rows = [
       sit("a", "A1", "2026-12-01T10:00:00Z"),
       sit("b", "A3", "2026-12-03T06:00:00Z"),
@@ -524,16 +524,17 @@ describe("the Land's roadworks of the week and its most affected stations (the m
       sit("g", "A44", "2026-12-06T06:00:00Z"),
       sit("h", "A45", "2026-12-07T06:00:00Z"),
       sit("i", "A46", "2026-12-02T08:00:00Z", "autobahn", "closure"),
+      sit("j", "A47", "2026-12-02T09:00:00Z", "autobahn", "jam"),
     ];
     const html = weekBlock("de", "05", blockOfW({ situations: rows }, ["autobahn", "roadworks_akd"]), NOW_W);
     expect(text(one(html, "h3"))).toBe(W.weekHead);
-    // every one listed (2026-12-15: five, then "+1 more"): five open, the sixth in the fold that names all six
-    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A3", "A2", "A43", "A44", "A45"]);
-    expect(all(html, ".statepage__more li").map((x) => text(x).split(" ")[0])).toEqual(["A45"]);
-    expect(text(one(html, ".statepage__more summary"))).toBe(fill(BLOCKS_COPY.de.mw.cards.showAll, { n: 6 }));
+    // every one listed (2026-12-15: five, then "+1 more"): five open, the others in the fold that names all seven
+    expect(all(html, "li").map((x) => text(x).split(" ")[0])).toEqual(["A1", "A46", "A3", "A2", "A43", "A44", "A45"]);
+    expect(all(html, ".statepage__more li").map((x) => text(x).split(" ")[0])).toEqual(["A44", "A45"]);
+    expect(text(one(html, ".statepage__more summary"))).toBe(fill(BLOCKS_COPY.de.mw.cards.showAll, { n: 7 }));
     expect(html).not.toContain("+1");
     expect(text(one(html, ".credit--note"))).toBe(W.akd.note);
-    expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44", "/de/autobahn/a45"]);
+    expect(all(html, "a").filter((x) => x.attrs["translate"] === "no").map((x) => x.attrs["href"])).toEqual(["/de/autobahn/a1", "/de/autobahn/a46", "/de/autobahn/a3", "/de/autobahn/a2", "/de/autobahn/a43", "/de/autobahn/a44", "/de/autobahn/a45"]);
   });
 
   it("at the same start the road decides, then the id; under the cap and with no estimate, no count and no method line", () => {

@@ -50,9 +50,11 @@ describe("what OpenStreetMap maps near a site", () => {
   const LL = { lat: 51.3, lon: 9.5 };
   const near = (o: Row = {}): Row => ({ kind: "cafe", name: " Café Eins ", distanceM: 120, location: LL, ...o });
   it("a point needs both its numbers", () => expect([pointOf(LL), pointOf({ lat: 51 }), pointOf({ lon: 9 }), pointOf(null), pointOf([])]).toEqual([LL, null, null, null, null]));
-  it("named places of the kinds it may name, each with its way", () => {
-    expect(nearOf([null, near(), near({ kind: "fuel" }), near({ kind: null }), near({ name: " " }), near({ name: null }), near({ distanceM: null }), near({ kind: "toilet", location: null })])).toEqual([
+  it("places of the kinds it may name, with a name or without, each with its way", () => {
+    expect(nearOf([null, near(), near({ kind: "fuel" }), near({ kind: null }), near({ name: " " }), near({ name: null }), near({ distanceM: null }), near({ kind: "toilet", location: null })]).map(({ called, ...x }) => ({ ...x, name: called.name }))).toEqual([
       { kind: "cafe", name: "Café Eins", metres: 120, ...LL },
+      { kind: "cafe", name: null, metres: 120, ...LL },
+      { kind: "cafe", name: null, metres: 120, ...LL },
       { kind: "toilet", name: "Café Eins", metres: 120, lat: null, lon: null },
     ]);
     expect(nearOf(null)).toEqual([]);
@@ -62,7 +64,7 @@ describe("what OpenStreetMap maps near a site", () => {
     const html = nearSourceHtml("de", r, [null, {}, { nearbyAmenities: [near()] }]);
     expect(words(html)).toMatch(/OpenStreetMap, ODbL .*ODbL/u);
     expect(html).not.toContain("stadt");
-    expect([nearSourceHtml("de", r, [{ nearbyAmenities: [near({ name: "" })] }]), nearSourceHtml("de", answer([]), [{ nearbyAmenities: [near()] }])]).toEqual(["", ""]);
+    expect([nearSourceHtml("de", r, [{ nearbyAmenities: [near({ kind: "fuel" })] }]), nearSourceHtml("de", answer([]), [{ nearbyAmenities: [near()] }])]).toEqual(["", ""]);
   });
 });
 

@@ -29,7 +29,7 @@ export type StateReads = {
   readonly weather: BlockRead | null;
   /** The area, the capitals, the neighbours and the largest towns with their lamps. */
   readonly facts: BlockRead | null;
-  /** The motorway roadworks that begin in the next seven days (`horizon_days=7&starting=true`: each by its next window). */
+  /** The motorway roadworks and closures that begin in the next seven days (`horizon_days=7&starting=true`: each by its next window). */
   readonly week?: ListRead | null;
   /** The stations ranked by what affects them now (`listAffectedStations` with `state`, its most). */
   readonly stations?: BlockRead | null;
@@ -66,7 +66,7 @@ export async function readStateParts(cache: ApiCache, lang: Lang, code: string, 
     readBlock(cache, lang, "/v1/states/{state}/service-alerts", { state: code, limit: STATE_LIMITS.alerts }, o),
     readBlock(cache, lang, "/v1/states/{state}/weather", { state: code }, o),
     readBlock(cache, lang, "/v1/states/{state}/facts", { state: code }, o),
-    listOf(cache, lang, code, { kinds: "roadworks", horizon_days: STATE_LIMITS.weekDays, starting: "true" }, o),
+    listOf(cache, lang, code, { kinds: "roadworks,closure", horizon_days: STATE_LIMITS.weekDays, starting: "true" }, o),
     readBlock(cache, lang, AFFECTED_PATH, { limit: STATE_LIMITS.affected, state: code }, o),
     listOf(cache, lang, code, { kinds: "closure" }, o, oldest(now)),
     readBlock(cache, lang, "/v1/states/{state}/timeline", { state: code }, o),

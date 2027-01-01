@@ -121,7 +121,7 @@ describe("the place cards from the API", () => {
     expect(all(html, ".place__clearlist")).toHaveLength(0);
     // every card read at the place's point, each in its own ring
     const q = (op: string) => m.calls.filter((c) => c.operationId === op).map((c) => Object.fromEntries(c.url.searchParams));
-    expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), lang: "de" }]);
+    expect(q("listRoadConditions")).toEqual([{ at: AT, radius_m: String(PLACE_RINGS_M.roads), limit: String(PLACE_LIMITS.roads), horizon_days: "1", lang: "de" }]);
     expect(q("listParkingOptions").map((x) => x["kind"] ?? "")).toEqual(["", "truck", "rest_area"]);
     expect(q("listNearby")[0]?.["categories"], "the junctions, the nearest motorways with their lamps, the needs").toBe(["junction", "motorways", ...NEEDS].join(","));
     // #1147: with each stop's lifts and escalators, for its "Ausstattung" disclosure

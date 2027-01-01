@@ -56,8 +56,11 @@ export function lampedNow<T>(data: T, now: Date, readAt: Date): T {
 /** Whether the row is a closure of the carriageway or of the whole road that is not in force at `now`: it has not begun, or is over. */
 export const closureIdle = (s: unknown, now: Date): boolean => typeof s === "object" && s !== null && closesRoad(s) && rowNow(s, now) !== "in_force";
 
-/** The green lamp's line: that nothing is reported, or, over a list with a closure that is not in force, that nothing in force is. */
+/** Whether the row is listed and stands for nothing in force: an idle closure, or a message of any kind whose time has not come. */
+export const isListedOnly = (s: unknown, now: Date): boolean => closureIdle(s, now) || (typeof s === "object" && s !== null && rowNow(s, now) === "to_come");
+
+/** The green lamp's line: that nothing is reported, or, over a list with a row that is not in force (`isListedOnly`), that nothing in force is. */
 export function greenText(lang: Lang, situations: unknown, now: Date): string {
   const c = BLOCKS_COPY[lang].mw.ampel;
-  return Array.isArray(situations) && situations.some((s) => closureIdle(s, now)) ? c.greenListed : c.green;
+  return Array.isArray(situations) && situations.some((s) => isListedOnly(s, now)) ? c.greenListed : c.green;
 }

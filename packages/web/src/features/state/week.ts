@@ -1,4 +1,4 @@
-/** The Land's motorway roadworks of the next seven days. */
+/** The Land's motorway roadworks and closures of the next seven days. */
 import { esc } from "@viafrei/design";
 import type { BlockRead } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
@@ -21,12 +21,12 @@ import { byRoad } from "./situations.js";
 const roadOf = (x: Situation): string => nonEmpty((x as { readonly road?: unknown }).road) ?? "";
 const startOf = (x: Situation): number => Date.parse(x.validity.from);
 
-/** The roadworks that begin after now and within seven days, the earliest first; null when the answer lists none it could be read from. */
+/** The roadworks and closures that begin after now and within seven days, the earliest first; null when the answer lists none it could be read from. */
 export function weekOf(r: BlockRead | null, now: Date): readonly Situation[] | null {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return null;
   const until = now.getTime() + STATE_LIMITS.weekDays * 86_400_000;
   return (objs(r.data["situations"]) as unknown as readonly Situation[])
-    .filter((x) => x.kind === "roadworks" && isObj(x.validity) && startOf(x) > now.getTime() && startOf(x) <= until)
+    .filter((x) => (x.kind === "roadworks" || x.kind === "closure") && isObj(x.validity) && startOf(x) > now.getTime() && startOf(x) <= until)
     .sort((a, b) => startOf(a) - startOf(b) || byRoad(roadOf(a), roadOf(b)) || a.id.localeCompare(b.id));
 }
 

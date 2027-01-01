@@ -230,8 +230,8 @@ describe("values as they are stated", () => {
     expect(text(factsHtml("el", factsOf({ moreFacts: { organic: "no" } }, NOW, "other"), NOW))).toContain("Όχι");
   });
   it("the line to tap names the place, for a screen reader", () => {
-    const of = (x: Row, group: Group = "shop"): string | undefined => /^Alle Angaben(?:: (?:Parkplatz nahe )?[\p{L}\d ]+?(?= (?:Für wen|Öffnungszeiten|Adresse|Preis|Telefon)))?/u.exec(spoken(factsHtml("de", factsOf(x, NOW, group), NOW)))?.[0];
-    expect([of(NEED), of(UNNAMED, "carPark"), of({ brand: "Kette", fee: { charged: true } }), of({ phone: "1" })]).toEqual(["Alle Angaben: Markt am Tor", "Alle Angaben: Parkplatz nahe Bahnhofstraße", "Alle Angaben: Kette", "Alle Angaben"]);
+    const of = (x: Row, group: Group = "shop"): string | undefined => /^Alle Angaben(?:: [\p{L}\d, ]+?(?= (?:Für wen|Öffnungszeiten|Adresse|Preis|Telefon)))?/u.exec(spoken(factsHtml("de", factsOf(x, NOW, group), NOW)))?.[0];
+    expect([of(NEED), of(UNNAMED, "carPark"), of({ brand: "Kette", fee: { charged: true } }), of({ phone: "1" })]).toEqual(["Alle Angaben: Markt am Tor", "Alle Angaben: Parkplatz, nahe Bahnhofstraße, Betreiber unbekannt", "Alle Angaben: Ort, Kette", "Alle Angaben"]);
     const unseen = (title: string | null): unknown[] => all(factsHtml("de", factsOf(NEED, NOW, "shop"), NOW, title), "summary").flatMap((s) => all(s, "span")).map((x) => [x.attrs["class"] ?? x.attrs["translate"], textIn(x)]);
     expect([unseen(null), unseen("Schalter")]).toEqual([[["visually-hidden", ": Markt am Tor"], ["no", "Markt am Tor"]], [["visually-hidden", ": Schalter"]]]);
   });
@@ -304,11 +304,11 @@ describe("an answer of the release that runs, 2.39.0, which has only the car par
 
 describe("a car park without a name", () => {
   it("lies near a street, wherever it is listed", () => {
-    expect(text(mappedItem("de", UNNAMED, AT, NOW))).toMatch(/^Parkplatz nahe Bahnhofstraße · öffentlich · /u);
-    expect(text(osmParkingHtml("en", read({}), [UNNAMED], NOW))).toContain("Car park near Bahnhofstraße · public");
-    expect(text(mappedItem("de", { ...UNNAMED, nearStreet: null }, AT, NOW))).toMatch(/^Parkplatz · öffentlich/u);
-    const hit = poiHits("de", read([{ ...POI, ...UNNAMED, id: 5, place: "Alsdorf" }]), parseSearchQuery("Bahnhofstraße")!);
-    expect(hit).toMatchObject([{ name: "Parkplatz nahe Bahnhofstraße", where: ["öffentlich", "Alsdorf"] }]);
+    expect(text(mappedItem("de", UNNAMED, AT, NOW))).toMatch(/^Parkplatz, nahe Bahnhofstraße\s?, Betreiber unbekannt · öffentlich · /u);
+    expect(text(osmParkingHtml("en", read({}), [UNNAMED], NOW))).toMatch(/Parking, near Bahnhofstraße\s?, operator unknown · public/u);
+    expect(text(mappedItem("de", { ...UNNAMED, nearStreet: null }, AT, NOW))).toMatch(/^Parkplatz, Betreiber unbekannt · öffentlich/u);
+    const hit = poiHits("de", read([{ ...POI, ...UNNAMED, kind: "parking", id: 5, place: "Alsdorf" }]), parseSearchQuery("Bahnhofstraße")!);
+    expect(hit).toMatchObject([{ name: "Parkplatz, nahe Bahnhofstraße, Betreiber unbekannt", where: ["öffentlich", "Alsdorf"] }]);
   });
   it.each(LIVE_LANGS)("%s keeps the street's name whole", (lang) => {
     expect(textIn(first(mappedItem(lang, UNNAMED, AT, NOW), "span")!)).toBe("Bahnhofstraße");

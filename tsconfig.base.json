@@ -1,5 +1,8 @@
 {
   "compilerOptions": {
+    // The language service, which the linter asks, gives up on a project once all JSON files it counts pass 20 MB, and the
+    // linter then fails on every file. The words in 22 languages and the tests' recorded answers are more than that together.
+    "disableSizeLimit": true,
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",

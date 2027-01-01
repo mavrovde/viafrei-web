@@ -17,7 +17,8 @@ import { PLACE_RINGS_M } from "./rules.js";
 /** A motorway near the place, at its nearest junction. */
 type MotorwayLine = {
   readonly road: string;
-  readonly junction: string;
+  /** Null: one without a name. */
+  readonly junction: string | null;
   readonly metres: number;
   readonly location: unknown;
   /** The junction's page; null for one of the answer's own list of junctions, which are not those the motorway pages know. */
@@ -30,9 +31,9 @@ export function motorwayLines(lang: Lang, data: Readonly<Record<string, unknown>
     const nearest = new Map<string, MotorwayLine>();
     for (const { road: stated, j } of rows) {
       const [road, junction, metres] = [str(stated), str(j?.["name"]), num(j?.["distanceM"])];
-      if (road === null || junction === null || metres === null || !/^A\d{1,3}$/u.test(road)) continue;
+      if (road === null || metres === null || !/^A\d{1,3}$/u.test(road)) continue;
       if (metres >= (nearest.get(road)?.metres ?? Infinity)) continue;
-      nearest.set(road, { road, junction, metres, location: j?.["location"], exit: paged ? motorwayExitPath(lang, road, exitSlug({ no: str(j?.["number"]), name: junction })) : null });
+      nearest.set(road, { road, junction, metres, location: j?.["location"], exit: paged && junction !== null ? motorwayExitPath(lang, road, exitSlug({ no: str(j?.["number"]), name: junction })) : null });
     }
     return [...nearest.values()].sort((a, b) => a.metres - b.metres);
   };
@@ -52,7 +53,8 @@ export function lampOfRoad(r: BlockRead, road: string): Lamp | null | undefined 
 }
 
 function lineItem(lang: Lang, r: BlockRead, l: MotorwayLine): string {
-  const junction = l.exit === null ? nameHtml(l.junction) : `<a href="${esc(l.exit)}">${nameHtml(l.junction)}</a>`;
+  const name = l.junction === null ? esc(BLOCKS_COPY[lang].facts.unnamed.details) : nameHtml(l.junction);
+  const junction = l.exit === null ? name : `<a href="${esc(l.exit)}">${name}</a>`;
   const lamp = lampOfRoad(r, l.road);
   return `<li><a class="shield" href="${esc(motorwayPath(lang, l.road))}" translate="no">${esc(l.road)}</a> · ${junction} · ${esc(distanceText(lang, l.metres))}${locationMap(lang, l.location)}${lamp === undefined ? "" : ` · ${lampHtml(lang, lamp)}`}</li>`;
 }
@@ -67,7 +69,7 @@ function linksHtml(lang: Lang, nearest: string): string {
 type NearBlock = { readonly html: string; readonly credits: string; readonly urgent: boolean };
 /** The operator's messages near the place, off the road read: they stand here and not on the roads card. */
 function messagesNear(lang: Lang, roads: BlockRead | null, page: string | null, now: Date): NearBlock {
-  const rows = roadRowsOf(roads)?.motorways ?? [];
+  const rows = roadRowsOf(roads, now)?.motorways ?? [];
   if (roads === null || rows.length === 0) return { html: "", credits: "", urgent: false };
   const html = `<div class="pcard__near"><p class="pcard__subhead">${esc(BLOCKS_COPY[lang].place.motorways.near)}</p>${list(roadItems(lang, roads, rows, page), "near")}</div>`;
   return { html: html + roadNotesHtml(lang, rows), credits: footLines(lang, roads, rows.map((x) => x.s), false), urgent: rows.some((x) => isShut(x.s, now)) };
@@ -102,5 +104,5 @@ export const MOTORWAYS = placeCard({
   asks: ["nearby", "roads"],
   view: ({ nearby, roads }, c) => motorwaysCard(c.lang, nearby, c.now, roads, c.slug, c.fold),
   fresh: ({ nearby }, c) => ageOf(nearby, c),
-  map: { rank: 2, marks: ({ roads }, c) => roadMarks("motorways", roadRowsOf(roads)?.motorways, roads, c) },
+  map: { rank: 2, marks: ({ roads }, c) => roadMarks("motorways", roadRowsOf(roads, c.now)?.motorways, roads, c) },
 });

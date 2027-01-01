@@ -13,7 +13,7 @@ import { isObj, nonBlank, num, objOf } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { factsOf } from "../facts/facts.js";
 import { factsHtml, nowHtml, ruleHtml } from "../facts/html.js";
-import { placeNameHtml } from "../facts/name.js";
+import { calledOf, placeNameHtml } from "../facts/name.js";
 import { ruleOf } from "../facts/rule.js";
 import { siteFacts } from "../place/parking-rows.js";
 import type { Row } from "./along-parts.js";
@@ -80,7 +80,6 @@ export function parkingRow(lang: Lang, x: Row, index: number, js: readonly Layer
 /** One of OpenStreetMap's car parks: its name, who may park there, its address, the junction, the distance, its map link. */
 function osmParkingRow(lang: Lang, o: Row, now: Date): string {
   const own = facilityName(lang, nonBlank(o["name"]));
-  const near = nonBlank(o["nearStreet"]) === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : placeNameHtml(lang, o);
   const street = [nonBlank(o["street"]), nonBlank(o["houseNumber"])].filter((t) => t !== null).join(" ");
   const at = pointOf(o["location"]);
   const metres = num(o["distanceM"]);
@@ -88,7 +87,10 @@ function osmParkingRow(lang: Lang, o: Row, now: Date): string {
   const distance = metres === null ? "" : " · " + esc(distanceText(lang, metres));
   const facts = { ...factsOf(o, now, "carPark"), address: undefined };
   const rule = ruleHtml(lang, facts.rule);
-  return `<li>${own === null ? near : nameHtml(own)}${rule === "" ? "" : ` · ${rule}`}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
+  // on a translated page a name that is but a German kind word is the page's own word
+  const named = own === null ? esc(BLOCKS_COPY[lang].place.parking.kind.car_park) : nameHtml(own);
+  const called = nonBlank(o["name"]) === null ? placeNameHtml(lang, calledOf(o, "parking"), { street: true }) : named;
+  return `<li>${called}${rule === "" ? "" : ` · ${rule}`}${addr} · ${atJunctionHtml(lang, objOf(o["junction"]) as LayerJunction | null)}${distance}${mapPart(lang, at?.lat, at?.lon)}${nowHtml(lang, facts, now)}${factsHtml(lang, facts, now)}</li>`;
 }
 
 /** How many of OpenStreetMap's car parks the answer leaves out at its junctions; "" for none. */

@@ -5,8 +5,10 @@ import { facilityName } from "../../blocks/facility-name.js";
 import { type AmenityKey, NEARBY_OSM, nearOf } from "../../blocks/osm-near.js";
 import { TAGS } from "../../lib/dates.js";
 import { pluralRules } from "../../lib/intl-formats.js";
+import { nameHtml } from "../../shared/html.js";
 import { arr, isObj, num } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
+import { placeNameHtml } from "../facts/name.js";
 
 /** The amenity line its publisher states (today's `amenitiesHtml`): the present ones, then the stated "no"s, or "not reported". */
 export function amenityHtml(lang: Lang, v: unknown): string {
@@ -44,8 +46,10 @@ export function nearbyHtml(lang: Lang, v: unknown): string {
   const [before = "", after = ""] = c.nearRoad.split("{list}");
   const parts = near.map((n) => {
     // the name as a site name (#449): a German kind word ("WC Rastanlage 12") is no name on a translated page
-    const own = facilityName(lang, n.name);
-    const words = `${esc(`${c.words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`)}${own === null ? "" : ` (<span translate="no">${esc(own)}</span>)`}`;
+    const own = facilityName(lang, n.called.name);
+    const named = own === null ? "" : nameHtml(own);
+    const called = n.called.name === null ? placeNameHtml(lang, n.called, { kind: true }) : named;
+    const words = `${esc(`${c.words[n.kind]} ${String(Math.max(10, Math.round(n.metres / 10) * 10))} m`)}${called === "" ? "" : ` (${called})`}`;
     const p = mapPoint(n.lat, n.lon);
     return `<span class="nb-${n.kind.replaceAll("_", "-")}">${p === null ? words : String(osmMapLink({ kind: "point", ...p }, raw(words), 18))}</span>`;
   });

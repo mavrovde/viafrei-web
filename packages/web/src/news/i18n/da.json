@@ -49,6 +49,11 @@
     "body": "Nye er ladepunkter fra blandt andre Stadtwerke Leipzig, Virta, EVRY, LADE og PUMP, ofte med oplysning om, hvorvidt de er ledige eller optagede. Hver status har sit tidspunkt; er den gammel, står det også.",
     "ask": "Hvilke ladestationer i Leipzigs centrum er ledige lige nu?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Siderne melder klart sjældnere optaget",
+    "body": "På det seneste viste nogle sider i perioder kun en besked om, at ViaFrei var overbelastet. Den 31. december fandt vi en årsag og rettede den; siden sker det klart sjældnere. Helt udelukke det kan vi ikke.",
+    "ask": "Hvordan er situationen på A3 lige nu?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Det, der mangler, bliver sagt",
     "body": "Hvis et kort ikke kunne hente en oplysning, siger det det nu i stedet for at se tomt ud, som om der intet var. Ældre adresser på sider om tankning og opladning fører til den nuværende side; findes en side ikke længere, står det der.",

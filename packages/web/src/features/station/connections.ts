@@ -22,12 +22,12 @@ const STATION_JUNCTIONS = 12;
 export const JUNCTION_FAMILY = "bast_lcl";
 
 /** The motorway junctions the connections card lists: the nearby read's, a numbered motorway's only, nearest first. */
-export function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; readonly name: string; readonly no: string | null; readonly metres: number; readonly family: string | null; readonly location: unknown }[] {
+export function junctionsOf(nearby: BlockRead | null): readonly { readonly road: string; /** Null: one without a name. */ readonly name: string | null; readonly no: string | null; readonly metres: number; readonly family: string | null; readonly location: unknown }[] {
   return nearby === null || !isObj(nearby.data) ? [] : arr(nearby.data["junctions"]).filter(isObj).flatMap((j) => {
     const road = str(j["road"]);
     const name = str(j["name"]);
     const metres = num(j["distanceM"]);
-    return road === null || name === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]), location: j["location"] }];
+    return road === null || metres === null || !MOTORWAY_NUMBER.test(road) ? [] : [{ road, name, no: str(j["number"]), metres, family: str(j["sourceFamily"]), location: j["location"] }];
   }).sort((a, b) => a.metres - b.metres).slice(0, STATION_JUNCTIONS);
 }
 
@@ -62,7 +62,9 @@ export function connectionsCard(lang: Lang, h: StationHeader, location: BlockRea
   if (nearby && junctions.length > 0) {
     const li = junctions.map((x) => {
       const no = x.no === null ? "" : ` (${esc(x.no)})`;
-      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)} · ${esc(x.name)}${no}</a> <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
+      // the link is a proper name, kept from translation: what is said of a missing one stands after it
+      const [name, unsaid] = x.name === null ? ["", ` · ${esc(BLOCKS_COPY[lang].facts.unnamed.details)}`] : [` · ${esc(x.name)}`, ""];
+      return `<li><a href="${esc(motorwayPath(lang, x.road))}" translate="no">${esc(x.road)}${name}${no}</a>${unsaid} <span class="pcard__sub">${esc(fill(k.km, { km: (x.metres / 1000).toFixed(1) }))}${locationMap(lang, x.location)}</span></li>`;
     });
     parts.push(`<h3 class="stpage__h3">${esc(k.motorways)}</h3>${pagedRows(lang, li, STATIC_LIST)}`);
     feet.push(footOf(lang, nearby, junctions.map((x) => x.family)));

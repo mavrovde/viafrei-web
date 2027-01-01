@@ -16,7 +16,7 @@ import { conditionHtml, daysText, durationText, isAlways, partsOf, saidHtml, tim
 import { type HoursException, type PlaceFacts, weekOf } from "./facts.js";
 import { websiteUrls } from "./graph.js";
 import { cuisineText, listed, moreLabel, moreRows, moreSaid } from "./more.js";
-import { placeName, placeNameHtml } from "./name.js";
+import { placeNameHtml } from "./name.js";
 import { ruleText, type Rule } from "./rule.js";
 import { type FactName, linesOf, mayLack } from "./table.js";
 
@@ -215,6 +215,12 @@ function shown<T>(v: T | null | undefined, html: (v: T) => string | null): strin
   return v === null ? null : (html(v) ?? undefined);
 }
 
+/** Who runs the place; that it is withheld or private is said, and is never "not stated". */
+function operatorHtml(lang: Lang, f: PlaceFacts): string | null | undefined {
+  const isUnsaid = (f.operator ?? null) === null && f.operatorMark !== null;
+  return isUnsaid ? esc(BLOCKS_COPY[lang].facts.operatorIs[f.operatorMark]) : shown(f.operator, nameHtml);
+}
+
 /**
  * Every fact behind one tap, then the names of those that matter for the kind and are not stated. A telephone and a website
  * are never named as missing: an answer leaves some out that are stated. "" where nothing is stated but what the card says
@@ -238,7 +244,7 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date, title: string | 
     line("wheelchair", shown(f.wheelchair, (w) => esc(c.facts.value[w]))),
     ...moreRows(lang, f.more ?? {}),
     line("address", shown(f.address, nameHtml)),
-    line("operator", shown(f.operator, nameHtml)),
+    line("operator", operatorHtml(lang, f)),
     line("brand", shown(f.brand, nameHtml)),
     { label: names.phone, html: shown(f.phone, phonesHtml) ?? undefined },
     { label: names.website, html: shown(f.website, websitesHtml) ?? undefined },
@@ -260,7 +266,7 @@ export function factsHtml(lang: Lang, f: PlaceFacts, now: Date, title: string | 
     return own === undefined ? more !== undefined && more[n] === undefined : own.html === null;
   };
   const missing = [...new Set(asked)].filter((n) => !mayLack.has(n) && unstated(n)).map((n) => labelOf(lang, n)).join(", ");
-  const called = placeName(lang, f.called) === null ? "" : placeNameHtml(lang, f.called);
+  const called = f.called === null ? "" : placeNameHtml(lang, f.called);
   const whose = title === null ? called : esc(title);
   const summary = esc(c.facts.more) + (whose === "" ? "" : `<span class="visually-hidden">: ${whose}</span>`);
   const lacking = missing === "" ? "" : `<p class="pcard__note">${esc(fill(c.facts.notStated, { list: missing }))}</p>`;

@@ -152,7 +152,7 @@ describe("viafrei-web#103: a picked key from the API", () => {
     const stated = createApiMock({ offered: ["getPoi"], fields: ["StopBoard.slug"], respond: { getPoi: () => ({ status: 200, body: { ...base, data: { ...base.data, ...UNNAMED, id: 4711, category: "amenity", kind: "parking", town: "Alsdorf" } } }) } });
     mocks.push(stated);
     const near = await placeRoute(post("poi:4711"), { timeoutMs: 500 }, { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: stated.fetch, env: {} }), timeoutMs: 2000 });
-    expect(decodeURIComponent(near.headers.get("place-label") ?? "")).toBe("Car park near Bahnhofstraße, public, Alsdorf");
+    expect(decodeURIComponent(near.headers.get("place-label") ?? "")).toBe("Parking, near Bahnhofstraße, operator unknown, public, Alsdorf");
     const html = await near.text();
     expect(html.split("</h2>")[1]).toMatch(/^<div class="pcard__osm"><span class="pcard__sub pcard__now">Fee charged at times<\/span>/u);
   });

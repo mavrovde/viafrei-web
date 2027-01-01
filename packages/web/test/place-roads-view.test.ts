@@ -19,21 +19,21 @@ const over = { validity: { from: "2026-12-20T00:00:00Z", until: "2026-12-21T00:0
 describe("the rows the roads card lists", () => {
   it("are the nearest three inside the ring of the nearest, one without a point never", () => {
     const rows = [row(4), row(2), row(null), row(1), row(3), row(12)];
-    expect(listedRoadSituations(rows, AT)).toEqual([rows[3], rows[1], rows[4]]);
-    expect(listedRoadSituations([row(null)], AT)).toEqual([]);
-    expect(listedRoadSituations([row(60)], AT)).toEqual([]);
+    expect(listedRoadSituations(rows, AT, NOW)).toEqual([rows[3], rows[1], rows[4]]);
+    expect(listedRoadSituations([row(null)], AT, NOW)).toEqual([]);
+    expect(listedRoadSituations([row(60)], AT, NOW)).toEqual([]);
   });
   it("keep the answer's order where the place's point is not known, a row without a point too", () => {
     const rows = [row(4), row(null), row(1), row(2)];
-    expect(listedRoadSituations(rows, null)).toEqual(rows.slice(0, 3));
+    expect(listedRoadSituations(rows, null, NOW)).toEqual(rows.slice(0, 3));
   });
   it("then the nearest closure, accident or jam, and the nearest message on a street, where none of the first is one", () => {
     const onMotorway = (km: number, o: Own = {}): Situation => row(km, { road: "A 1", headline: `A 1, Meldung ${String(km)}`, ...o });
     const first = [onMotorway(1), onMotorway(1.5), onMotorway(2)];
     const [far, jam, street, unnamed] = [onMotorway(2.5, { kind: "closure" }), onMotorway(2.2, { kind: "jam" }), row(4, { road: "B 9" }), row(4.5, { road: null, headline: "Hauptstraße" })];
-    expect(listedRoadSituations([...first, far, jam, street, unnamed], AT)).toEqual([...first, jam, street]);
-    expect(listedRoadSituations([...first, unnamed], AT)).toEqual([...first, unnamed]);
-    expect(listedRoadSituations([...first, row(4, { road: null, headline: "BAB 7 bei Musterstadt" })], AT)).toEqual(first);
+    expect(listedRoadSituations([...first, far, jam, street, unnamed], AT, NOW)).toEqual([...first, jam, street]);
+    expect(listedRoadSituations([...first, unnamed], AT, NOW)).toEqual([...first, unnamed]);
+    expect(listedRoadSituations([...first, row(4, { road: null, headline: "BAB 7 bei Musterstadt" })], AT, NOW)).toEqual(first);
   });
 });
 
@@ -41,15 +41,15 @@ describe("the split of the answer", () => {
   it("gives the operator's rows on a motorway to the motorways card, each row its anchor in the whole answer", () => {
     const own = row(1, { road: "A3", sourceFamily: "autobahn" });
     const other = row(2, { road: "A3" });
-    const split = roadRowsOf(read([own, other, "?"]), AT);
+    const split = roadRowsOf(read([own, other, "?"]), NOW, AT);
     expect(split?.motorways).toEqual([{ s: own, anchor: "pr-0" }]);
     expect(split?.roads).toEqual([{ s: other, anchor: "pr-1" }]);
     expect(isAutobahnCardRow(row(1, { road: "B3", sourceFamily: "autobahn" }))).toBe(false);
-    expect(roadRowsOf(null)).toBeNull();
-    expect(roadRowsOf(read(null))).toBeNull();
+    expect(roadRowsOf(null, NOW)).toBeNull();
+    expect(roadRowsOf(read(null), NOW)).toBeNull();
   });
   it("counts no more rows than a card holds", () => {
-    expect(roadRowsOf(read(Array.from({ length: PLACE_LIMITS.roads + 1 }, () => row(1))))?.roads).toHaveLength(PLACE_LIMITS.roads);
+    expect(roadRowsOf(read(Array.from({ length: PLACE_LIMITS.roads + 1 }, () => row(1))), NOW)?.roads).toHaveLength(PLACE_LIMITS.roads);
   });
   it("names a row by its event, a second row of one event by its place", () => {
     const [a, b, c] = roadAnchorsOf([row(1, { eventKey: "e1" }), row(1, { eventKey: "e1" }), row(1, { eventKey: "e2" })]);

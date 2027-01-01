@@ -11,7 +11,7 @@ import { placePath } from "../../site/places.js";
 import { entryHtml } from "../situation/entry.js";
 import { publishedHeadline, whatText } from "../situation/headline.js";
 import { messageAnchor, messageTextHtml, translatedNoteHtml } from "../situation/message.js";
-import { rowNow } from "../situation/phase.js";
+import { byTime, rowNow } from "../situation/phase.js";
 import type { Situation } from "../situation/situation.js";
 import { sourcesOfSituation } from "../situation/sources.js";
 import type { CardContext } from "./card.js";
@@ -46,14 +46,14 @@ type RoadRows = {
   /** The motorways card's. */
   readonly motorways: readonly RoadRow[];
 };
-/** The road read's rows, each card's first `PLACE_LIMITS.roads`; null when the read failed. The anchors are the whole answer's, so a row keeps its own whichever card lists it. */
-export function roadRowsOf(r: BlockRead | null, at: Point | null = null): RoadRows | null {
+/** The road read's rows, each card's first `PLACE_LIMITS.roads`, those whose time has come before those still to come; null when the read failed. The anchors are the whole answer's, so a row keeps its own whichever card lists it. */
+export function roadRowsOf(r: BlockRead | null, now: Date, at: Point | null = null): RoadRows | null {
   if (r === null || !isObj(r.data) || !Array.isArray(r.data["situations"])) return null;
   const all = objs(r.data["situations"]) as unknown as readonly Situation[];
   const anchors = roadAnchorsOf(all);
-  const rows = all.map((s, i) => ({ s, anchor: anchors[i]! }));
+  const rows = byTime(all.map((s, i) => ({ s, anchor: anchors[i]! })), (x) => x.s, now).flat();
   const roads = rows.filter((x) => !isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads);
-  return { roads, listed: listedOf(roads, at), motorways: rows.filter((x) => isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads) };
+  return { roads, listed: listedOf(roads, at, now), motorways: rows.filter((x) => isAutobahnCardRow(x.s)).slice(0, PLACE_LIMITS.roads) };
 }
 
 /** The kinds that ask for attention: the nearest of them is listed even when it is not among the first rows. */
@@ -67,11 +67,12 @@ const ALWAYS_LISTED = [(s: Situation): boolean => ATTENTION_KINDS.has(s.kind), i
 /**
  * The rows the roads card lists: those with a point, nearest first, inside the ring of the nearest, one for each site;
  * the first `PLACE_SHOWN`, then the nearest closure, accident or jam when none of those is one, and the nearest street
- * message when none of them is one. Where the place's point is not known, the API's order under the same rule.
+ * message when none of them is one. Where the place's point is not known, the API's order under the same rule. The rows
+ * still to come follow those whose time has come, in a ring of their own: a nearer one ahead never hides what holds now.
  */
-function listedOf(rows: readonly RoadRow[], at: Point | null): readonly RoadRow[] {
-  const near = inRing(rows, ({ s }) => (at === null ? 0 : s.location === null ? null : metresBetween(at, s.location)))?.rows ?? [];
-  const sites = foldRoadSites(near, (x) => x.s).map((site) => ({ s: siteSituation(site, (x) => x.s), anchor: site.first.anchor }));
+function listedOf(rows: readonly RoadRow[], at: Point | null, now: Date): readonly RoadRow[] {
+  const nearOf = (part: readonly RoadRow[]): readonly RoadRow[] => inRing(part, ({ s }) => (at === null ? 0 : s.location === null ? null : metresBetween(at, s.location)))?.rows ?? [];
+  const sites = byTime(rows, (x) => x.s, now).flatMap((part) => foldRoadSites(nearOf(part), (x) => x.s)).map((site) => ({ s: siteSituation(site, (x) => x.s), anchor: site.first.anchor }));
   const listed = sites.slice(0, PLACE_SHOWN);
   for (const wanted of ALWAYS_LISTED) {
     if (listed.some((x) => wanted(x.s))) continue;
@@ -82,7 +83,7 @@ function listedOf(rows: readonly RoadRow[], at: Point | null): readonly RoadRow[
 }
 
 /** Road situations as the roads card lists them (`listedOf`): the station's traffic card lists by it. */
-export const listedRoadSituations = (rows: readonly Situation[], at: Point | null): readonly Situation[] => listedOf(rows.map((s, i) => ({ s, anchor: String(i) })), at).map((x) => x.s);
+export const listedRoadSituations = (rows: readonly Situation[], at: Point | null, now: Date): readonly Situation[] => listedOf(rows.map((s, i) => ({ s, anchor: String(i) })), at, now).map((x) => x.s);
 
 /** Whether a row is a closure in force: what makes its card urgent. */
 export const isShut = (s: Situation, now: Date): boolean => (s.kind === "closure" || s.blocked) && rowNow(s, now) === "in_force";

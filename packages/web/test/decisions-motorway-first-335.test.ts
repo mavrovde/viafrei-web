@@ -54,12 +54,12 @@ describe("since or until when a report holds", () => {
   it.each<[string, PlacedReport["card"], Readonly<Record<string, unknown>>, string]>([
     ["a jam that runs says since when alone", "jams", span(-2, 3), "seit 10:00"],
     ["a jam that starts this minute", "jams", span(0, null), "seit 12:00"],
-    ["a jam not begun says no time", "jams", span(1, 3), ""],
+    ["a jam not begun says from when", "jams", span(1, 3), "ab 13:00"],
     ["works with an end say both", "roadworks", span(-2, 3), "seit 10:00 bis 15:00"],
     ["a closure as well", "closures", span(-2, 3), "seit 10:00 bis 15:00"],
     ["works without an end say none", "roadworks", span(-2, null), ""],
     ["a warning says its end alone", "warnings", span(-2, 3), "bis 15:00"],
-    ["works that begin later say their end", "roadworks", span(1, 3), "bis 15:00"],
+    ["works that begin later say from when", "roadworks", span(1, 3), "ab 13:00"],
     ["works whose end is no later than their start", "roadworks", span(-1, -1), "bis 11:00"],
     ["a full closure still to come says from when", "closures", { ...span(1, 3), blocked: true }, "ab 13:00"],
     ["a full closure that starts this minute has begun", "closures", { ...span(0, 3), blocked: true }, "seit 12:00 bis 15:00"],
@@ -91,7 +91,7 @@ describe("the first block's reports", () => {
 
   it("the gravest cards come first, each row linked to its card, at most five of one card", () => {
     const placed = [report("roadworks"), report("warnings"), report("jams", { validity: { from: hours(1), until: null } }), report("closures")];
-    expect(items(...placed)).toEqual(["Sperrung A7", "Stau A7", "Störung A7", "Baustelle A7"]);
+    expect(items(...placed)).toEqual(["Sperrung A7", "Stau A7 · ab 13:00", "Störung A7", "Baustelle A7"]);
     expect(links(first({ placed })).filter((x) => x.includes("#mwk-")).map((x) => x.split("#")[1])).toEqual(["mwk-closures", "mwk-jams", "mwk-warnings", "mwk-roadworks"]);
     expect(items(...Array.from({ length: 7 }, () => report("closures")), report("jams"))).toHaveLength(5);
   });

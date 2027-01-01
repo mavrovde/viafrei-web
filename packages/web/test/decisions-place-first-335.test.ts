@@ -36,9 +36,9 @@ describe("the lamp and its sentence", () => {
     expect(status(first(read(rows)))).toBe("1 Sperrung, 2 Staus, 1 Warnmeldung, 2 Baustellen · Stand 12:00");
     expect(status(first(read([row("jam")])))).toBe("1 Stau · Stand 12:00");
   });
-  it("a closure still to come is listed and not counted; works still to come are counted", () => {
+  it("what is still to come is listed where nothing holds now, and not counted", () => {
     const html = first(read([row("closure", { ...CLOSURE, validity: LATER }), row("roadworks", { validity: LATER })]));
-    expect([status(html), items(html).length]).toEqual(["1 Baustelle · Stand 12:00", 2]);
+    expect([status(html), items(html).length]).toEqual(["Nach unseren Quellen (Stand 12:00) nichts in Kraft gemeldet — keine Garantie für freie Fahrt. · Stand 12:00", 2]);
   });
   it("no more than the roads card reads", () => expect(status(first(read(Array.from({ length: 25 }, () => row("jam")))))).toContain("20 Staus"));
   it.each<[string, readonly unknown[], Asked, Parameters<typeof answer>[2], string]>([

@@ -6,6 +6,7 @@
 import { instant } from "../../blocks/common.js";
 import { arr, count, isObj, num, objOf, objs, str, strs } from "../../shared/json.js";
 import type { MoreFacts } from "./more.js";
+import { type Called, calledOf, type OperatorMark, operatorMarkOf } from "./name.js";
 import { type Rule, ruleOf } from "./rule.js";
 import type { Group } from "./table.js";
 
@@ -35,8 +36,8 @@ const WHEELCHAIR = ["yes", "limited", "no", "designated"] as const;
 export type PlaceFacts = {
   /** Which facts matter for the place (`table.ts`). */
   readonly group: Group;
-  /** What tells the place from the others of a list: its name, for a car park without one the street near it, else its brand, its operator or its address. */
-  readonly called: { readonly name: string | null; readonly nearStreet: string | null };
+  /** What the place is called (`name.ts`); null where the answer states nothing of it. */
+  readonly called: Called | null;
   readonly rule: Rule;
   /** Open or closed now; null where the hours do not say it. */
   readonly now: { readonly open: boolean; /** When that changes. */ readonly next: Date | null } | null;
@@ -48,6 +49,8 @@ export type PlaceFacts = {
   readonly bays: Stated<number>;
   readonly address: Stated<string>;
   readonly operator: Stated<string>;
+  /** Why none is shown. */
+  readonly operatorMark: OperatorMark | null;
   readonly brand: Stated<string>;
   readonly maxHeight: Stated<Height>;
   readonly payment: Stated<Payment>;
@@ -140,12 +143,21 @@ const OPENING = ["openingState", "openUntil", "opensAt", "openingHours"] as cons
 /** The facts of the opening alone, for a row whose other facts its card says in a form of its own; none from an answer without the hours. */
 export const openingOf = (x: Row, now: Date): PlaceFacts => factsOf(x["openingHours"] === undefined ? {} : Object.fromEntries(OPENING.map((k) => [k, x[k]])), now, "hours");
 
+/** The kind of a group that holds one alone, whose rows do not state it. */
+const KIND_OF: Readonly<Partial<Record<Group, string>>> = { carPark: "parking", fuel: "fuel", charging: "charging_station" };
+const NAMING = ["name", "operator", "brand", "nearStreet"] as const;
+/** The brand, but where what the place is called says it already. */
+function brandOf(x: Row, called: Called): Stated<string> {
+  const brand = str(x["brand"]);
+  return brand !== null && plain(called.name ?? called.by ?? "").includes(plain(brand)) ? undefined : field(x, "brand", str);
+}
+
 /** The facts a row of an answer states. */
 export function factsOf(x: Row, now: Date, group: Group): PlaceFacts {
-  const nearStreet = str(x["nearStreet"]);
+  const called = calledOf(x, KIND_OF[group]);
   return {
     group,
-    called: { name: str(x["name"]) ?? (nearStreet === null ? (str(x["brand"]) ?? str(x["operator"]) ?? addressOf(x) ?? null) : null), nearStreet },
+    called: NAMING.every((k) => x[k] === undefined) ? null : called,
     rule: ruleOf(x),
     now: nowOf(x, now),
     hours: field(x, "openingHours", hoursOf),
@@ -155,8 +167,8 @@ export function factsOf(x: Row, now: Date, group: Group): PlaceFacts {
     bays: field(x, "capacityDisabled", count),
     address: addressOf(x),
     operator: field(x, "operator", str),
-    // a name that holds the brand has said it
-    brand: plain(str(x["name"]) ?? "").includes(plain(str(x["brand"]) ?? " ")) && str(x["brand"]) !== null ? undefined : field(x, "brand", str),
+    operatorMark: operatorMarkOf(x),
+    brand: brandOf(x, called),
     maxHeight: field(x, "maxHeight", heightOf),
     payment: field(x, "payment", paymentOf),
     wheelchair: wheelchairOf(x["wheelchair"]),

@@ -42,5 +42,6 @@ export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
   entry("baustellen-bochum-norderstedt-rostock-wesel", "2026-12-23", "check_road_status", ["bochum-baustellen", "norderstedt-baustellen", "rostock-baustellen", "wesel-baustellen"]),
   entry("ladepunkte-weitere-betreiber", "2026-12-22", "find_charging_station", ["afir_stadtwerke_leipzig_dyn", "afir_virta_dyn", "afir_evry_dyn", "afir_ladegmbh_dyn", "afir_pump_dyn"]),
   // what works better is no source's: nothing is credited
+  entry("seiten-seltener-ueberlastet", "2026-12-31", "check_autobahn_traffic", [], "better"),
   entry("fehlendes-wird-gesagt", "2026-12-31", "check_road_status", [], "better"),
 ];

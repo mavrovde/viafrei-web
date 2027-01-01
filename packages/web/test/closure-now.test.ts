@@ -233,8 +233,8 @@ it("a Land's long closures leave out one that is over", () => {
 
 it("a card whose only closure is not in force never says there is none, nor counts it", () => {
   const n = { closures: 0, jams: 0, roadworks: 0 };
-  expect(roadsSummary("de", n, "5 km", false, "IDLE")).toBe("IDLE");
-  expect(roadsSummary("de", { ...n, jams: 2 }, "5 km", false, "IDLE")).toBe("2 Staus und Unfälle im Umkreis von 5 km; keine Baustellen");
+  expect(roadsSummary("de", n, "5 km", false, "IDLE", ["closures"])).toBe("IDLE");
+  expect(roadsSummary("de", { ...n, jams: 2 }, "5 km", false, "IDLE", ["closures"])).toBe("2 Staus und Unfälle im Umkreis von 5 km; keine Baustellen");
 });
 
 describe("the news list", () => {

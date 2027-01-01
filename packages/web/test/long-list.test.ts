@@ -22,7 +22,7 @@ function api(rows: readonly Row[]): { readonly cache: ApiCache; readonly asked: 
     if (!path.endsWith("/road-conditions")) return Promise.resolve({ state: "error", why: "given-up" });
     asked.push(q);
     const age = (x: Row): number => (NOON.getTime() - Date.parse((x["validity"] as { readonly from: string }).from)) / 3_600_000;
-    const kept = rows.filter((x) => x["kind"] === q["kinds"] && (q["min_age_h"] === undefined || age(x) >= Number(q["min_age_h"])));
+    const kept = rows.filter((x) => String(q["kinds"]).split(",").includes(String(x["kind"])) && (q["min_age_h"] === undefined || age(x) >= Number(q["min_age_h"])));
     const from = Number(q["cursor"] ?? 0);
     const more = from + 100 < kept.length;
     return Promise.resolve({ state: "fresh", ageMs: 0, envelope: { data: { situations: kept.slice(from, from + 100) }, meta: { generatedAt: NOON.toISOString(), attribution: [credit("autobahn")], notes: { condition: [], purpose: [] }, page: { limit: 100, hasMore: more, nextCursor: more ? String(from + 100) : null } } } });

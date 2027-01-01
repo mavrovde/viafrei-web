@@ -49,6 +49,11 @@
     "body": "São novos os pontos de carregamento da Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP e outros, muitas vezes com a indicação de livre ou ocupado. Cada estado tem a sua hora; se for antigo, isso também é dito.",
     "ask": "Que postos de carregamento no centro de Leipzig estão livres agora?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "As páginas falham claramente menos vezes",
+    "body": "Ultimamente, algumas páginas mostravam, por vagas, apenas o aviso de que o ViaFrei estava sobrecarregado. A 31 de dezembro encontrámos uma causa e corrigimo-la; desde então, isso acontece claramente menos vezes. Não o podemos excluir por completo.",
+    "ask": "Como está a A3 neste momento?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "O que falta é dito",
     "body": "Se um cartão não conseguiu carregar um dado, agora di-lo, em vez de parecer vazio, como se não houvesse nada. Os endereços antigos das páginas de combustível e de carregamento levam à página atual; se uma página já não existe, isso fica indicado.",

@@ -22,8 +22,8 @@ describe("the motorways near a place", () => {
     expect(said({ junctions })).toEqual(expected);
     expect(said({ junctions, motorways: [] })).toEqual(expected);
   });
-  it("leave out a row without a road's number, a junction's name or a distance", () => {
-    expect(said({ motorways: [{ road: "A1", junction: null }], junctions: [{ road: "B9", ...junction("X", 1) }, { road: null, ...junction("X", 1) }, { road: "A1", ...junction(null, 1) }, { road: "A1", ...junction("X", null) }, "?"] })).toEqual([]);
+  it("leave out a row without a road's number or a distance; one whose junction has no name stays", () => {
+    expect(said({ motorways: [{ road: "A1", junction: null }], junctions: [{ road: "B9", ...junction("X", 1) }, { road: null, ...junction("X", 1) }, { road: "A1", ...junction(null, 1) }, { road: "A1", ...junction("X", null) }, "?"] })).toEqual([["A1", null, 1, null]]);
   });
 });
 

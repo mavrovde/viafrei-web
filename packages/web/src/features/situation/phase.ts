@@ -45,3 +45,11 @@ export function rowNow(s: Timed, now: Date): RowNow {
   if (Date.parse(String(v.from)) > now.getTime()) return "to_come";
   return Date.parse(String(v.until)) <= now.getTime() ? "over" : "in_force";
 }
+
+/** Whether the row counts among what holds at `now`: a closure while it is in force, any other from its start on. */
+export const holdsNow = (s: Timed & { readonly kind?: unknown }, now: Date): boolean => (s.kind === "closure" ? rowNow(s, now) === "in_force" : rowNow(s, now) !== "to_come");
+/** The rows of an answer over the days ahead: those whose time has come, then those still to come, each part in its own order. */
+export function byTime<T>(rows: readonly T[], of: (x: T) => Timed, now: Date): readonly [come: readonly T[], ahead: readonly T[]] {
+  const isAhead = (x: T): boolean => rowNow(of(x), now) === "to_come";
+  return [rows.filter((x) => !isAhead(x)), rows.filter(isAhead)];
+}

@@ -16,7 +16,7 @@ import type { ApiCache } from "../api/cache.js";
 import { offerOsmHtml } from "../lib/answer-html.js";
 import { factsOf } from "../features/facts/facts.js";
 import { factsHtml, nowHtml } from "../features/facts/html.js";
-import { placeName } from "../features/facts/name.js";
+import { calledOf, placeName } from "../features/facts/name.js";
 import { groupOf } from "../features/facts/table.js";
 import { ruleOf, ruleText } from "../features/facts/rule.js";
 import { placeCardsArea } from "../features/place/set.js";
@@ -78,8 +78,8 @@ async function poiFromApi(id: string, lang: Lang, o: PickApiOptions): Promise<Pi
   if (meta === null || !isObj(p)) return { kind: "failed" };
   const read: BlockRead = { data: p, meta, heldMs: a.state === "stale" ? a.ageMs : 0, stale: a.state === "stale" };
   const at = pointOf(p);
-  const name = placeName(lang, p);
-  if (at === null || name === null) return { kind: "failed" };
+  const name = placeName(lang, calledOf(p));
+  if (at === null) return { kind: "failed" };
   // the town it lies in (`PoiPicked.town`, the Gemeinde its point is inside)
   const part = str(p["town"]);
   // a car park is never named without its rule

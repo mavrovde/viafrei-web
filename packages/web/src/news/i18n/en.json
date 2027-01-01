@@ -49,6 +49,11 @@
     "body": "Charge points from Stadtwerke Leipzig, Virta, EVRY, LADE, PUMP and others are new, often with whether they are free or in use. Each status carries its time; if it is old, that is said too.",
     "ask": "Which charging stations in the centre of Leipzig are free right now?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Pages are busy clearly less often",
+    "body": "Lately some pages showed, in bursts, only a note that ViaFrei was busy. On 31 December we found a cause and repaired it; since then this happens clearly less often. We cannot rule it out completely.",
+    "ask": "What is the situation on the A3 right now?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "What is missing is said",
     "body": "If a card could not load something, it now says so instead of looking empty, as if there were nothing. Older addresses of fuel and charging pages lead to the current page; if a page no longer exists, it says so.",

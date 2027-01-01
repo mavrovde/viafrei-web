@@ -49,6 +49,11 @@
     "body": "Nieuw zijn laadpunten van onder meer Stadtwerke Leipzig, Virta, EVRY, LADE en PUMP, vaak met de vermelding of ze vrij of bezet zijn. Bij elke status staat de tijd; is hij oud, dan staat dat er ook bij.",
     "ask": "Welke laadstations in het centrum van Leipzig zijn nu vrij?"
   },
+  "seiten-seltener-ueberlastet": {
+    "title": "Pagina's laten het duidelijk minder vaak afweten",
+    "body": "De laatste tijd gaven sommige pagina's bij vlagen alleen de melding dat ViaFrei overbelast was. Op 31 december hebben we een oorzaak gevonden en verholpen; sindsdien gebeurt dit duidelijk minder vaak. Helemaal uitsluiten kunnen we het niet.",
+    "ask": "Hoe is de situatie op de A3 nu?"
+  },
   "fehlendes-wird-gesagt": {
     "title": "Wat ontbreekt, wordt gezegd",
     "body": "Kon een kaart iets niet laden, dan zegt ze dat nu, in plaats van leeg te lijken alsof er niets is. Oudere adressen van tank- en laadpagina's leiden naar de huidige pagina; bestaat een pagina niet meer, dan staat dat er.",

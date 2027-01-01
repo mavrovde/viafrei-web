@@ -12,6 +12,7 @@ import { type BlockRead, readBlock } from "../../blocks/common.js";
 import type { Lang } from "../../site/pages.js";
 import { nearbyQuery } from "../place/reads.js";
 import { type BoardFilter, boardParams, type BoardSide, NO_FILTER } from "./board-filter.js";
+import { ROADS_AHEAD_DAYS } from "../place/rules.js";
 import { STATION_CHARGING_CIRCLE, STATION_LIMITS, STATION_NEAR_M, STATION_NEARBY, STATION_NEIGHBOURS, STATION_PARKING_CHARGING_M, STATION_PARKING_LIMIT } from "./rules.js";
 
 /** The reads one station page is written from; null where the API answered nothing usable (the point's: also no point). */
@@ -95,7 +96,7 @@ export async function readStationParts(
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stations", { at, radius_m: STATION_NEAR_M, limit: STATION_NEIGHBOURS + 1, ...(eva === null ? {} : { railway: true }) }, t),
     // one more stop than shown, and one more departure than shown: the station's own stop may be among the nearest, and the fourth says "more leave"
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/stop-boards", { at, radius_m: n.stopsM, limit: n.stops + 1, per_stop: n.shown + 1, modes: n.modes.join(",") }, t),
-    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads }, t),
+    at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/road-conditions", { at, radius_m: n.roadsOutM, limit: n.roads, horizon_days: ROADS_AHEAD_DAYS }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/parking-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_PARKING_LIMIT }, t),
     at === null ? Promise.resolve(null) : readBlock(cache, lang, "/v1/charging-options", { at, radius_m: STATION_PARKING_CHARGING_M, limit: STATION_CHARGING_CIRCLE }, t),
     // the interchange's lines ride on the train board; one departure is the least it lists

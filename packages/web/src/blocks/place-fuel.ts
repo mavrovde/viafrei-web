@@ -19,6 +19,7 @@
  */
 import { factsOf, openingOf, type PlaceFacts } from "../features/facts/facts.js";
 import { closedText, factsHtml, nowHtml } from "../features/facts/html.js";
+import { type Called, calledOf, placeNameHtml } from "../features/facts/name.js";
 import { esc } from "@viafrei/design";
 import type { ApiCache } from "../api/cache.js";
 import { TAGS } from "../lib/dates.js";
@@ -86,7 +87,7 @@ export type FuelStation = {
   /** The row itself, for its opening (`openingOf`). */
   readonly row: Readonly<Record<string, unknown>>;
 };
-type OsmStation = { readonly name: string | null; readonly brand: string | null; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null; readonly facts: PlaceFacts };
+type OsmStation = { readonly called: Called; readonly address: Address | null; readonly distanceM: number; readonly lat: number | null; readonly lon: number | null; readonly facts: PlaceFacts };
 
 
 function priceOf(v: unknown): FuelPrice | null {
@@ -305,18 +306,16 @@ function osmHtml(lang: Lang, ctx: RenderContext, r: FuelBlock, now: Date): strin
   const raw = r.osm;
   const rows: OsmStation[] = (Array.isArray(raw) ? raw : []).flatMap((v): OsmStation[] =>
     isObj(v) && typeof v["distanceM"] === "number"
-      ? [{ name: str(v["name"]), brand: str(v["brand"]), address: addressOf(v["address"]), distanceM: v["distanceM"], lat: isObj(v["location"]) && typeof v["location"]["lat"] === "number" ? v["location"]["lat"] : null, lon: isObj(v["location"]) && typeof v["location"]["lon"] === "number" ? v["location"]["lon"] : null, facts: { ...factsOf(v, now, "fuel"), address: undefined, ...(str(v["name"]) === null ? { brand: undefined } : {}) } }]
+      ? [{ called: calledOf(v, "fuel"), address: addressOf(v["address"]), distanceM: v["distanceM"], lat: isObj(v["location"]) && typeof v["location"]["lat"] === "number" ? v["location"]["lat"] : null, lon: isObj(v["location"]) && typeof v["location"]["lon"] === "number" ? v["location"]["lon"] : null, facts: { ...factsOf(v, now, "fuel"), address: undefined } }]
       : [],
   );
   const line = ctx.meta.attribution.find((a) => a.family === "osm");
   if (rows.length === 0 || line === undefined) return "";
   const c = BLOCKS_COPY[lang].fuel;
   const items = rows.map((o) => {
-    const label = o.name ?? o.brand;
-    const name = label === null ? "" : `${nameHtml(label)} `;
     const addr = o.address === null ? "" : `<span class="pcard__addr">${nameHtml(addressText(o.address))}</span> `;
     // an OpenStreetMap row has no price, so its own point is linked (the main app's `mapPart`)
-    return `<li>${name}${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}${mapPart(lang, o.lat, o.lon)}${nowHtml(lang, o.facts, now)}${factsHtml(lang, o.facts, now)}</li>`;
+    return `<li>${placeNameHtml(lang, o.called, { street: true })} ${addr}· ${esc(distanceText(lang, o.distanceM))} — ${esc(c.osmNoPrice)}${mapPart(lang, o.lat, o.lon)}${nowHtml(lang, o.facts, now)}${factsHtml(lang, o.facts, now)}</li>`;
   });
   return `<div class="pcard__osm"><p class="pcard__note"><strong>${esc(c.osm)}</strong></p><ul class="pcard__list">${items.join("")}</ul>${creditsOf({ ...ctx, meta: { ...ctx.meta, notes: { condition: [], purpose: [] }, notesByFamily: { osm: { condition: [], purpose: [] } } } }, [line])}</div>`;
 }

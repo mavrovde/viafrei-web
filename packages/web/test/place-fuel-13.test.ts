@@ -439,7 +439,7 @@ describe("the fuel card's answers that do not hold, and its edge rows (SYNTHETIC
   it("OpenStreetMap's stations without a price: only rows with a distance, and only under the OSM line; no line, no list", async () => {
     const osm = [null, { name: "Ohne Entfernung" }, { name: null, brand: "Beispiel", address: { street: "Musterweg", number: "1", postcode: "50667", place: "Köln" }, distanceM: 900 }];
     const html = await cardOf(rows(), { osmWithoutPrice: osm });
-    expect(all(html, ".pcard__osm li").map((e) => text(e))).toEqual([expect.stringMatching(/^Beispiel Musterweg 1, 50667 Köln · /u)]);
+    expect(all(html, ".pcard__osm li").map((e) => text(e))).toEqual([expect.stringMatching(/^Tankstelle, Beispiel Musterweg 1, 50667 Köln · /u)]);
     const noLine = await cardOf(rows(), { osmWithoutPrice: osm, meta: { ...recorded().meta, attribution: recorded().meta.attribution.filter((a) => a["family"] !== "osm") } });
     expect(first(noLine, ".pcard__osm")).toBeNull();
   });

@@ -7,7 +7,7 @@ import type { BlockRead } from "../../blocks/common.js";
 import { int, isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { placePath } from "../../site/places.js";
-import { placeName } from "../facts/name.js";
+import { calledOf, placeName } from "../facts/name.js";
 import { ruleOf, ruleText } from "../facts/rule.js";
 import { distinct, homeAt, type SourcedHit } from "./hit.js";
 import { DISTRICT_SUGGEST_LIMIT } from "./limits.js";
@@ -34,14 +34,14 @@ export function placeHits(lang: Lang, r: BlockRead, q: SearchQuery): readonly So
   );
 }
 
-/** The points of interest (`listPois`): the home at each (`?at=poi:<id>`), its town beside it. A car park without a name is found by the street it lies near. */
+/** The points of interest (`listPois`): the home at each (`?at=poi:<id>`), its town beside it. One without a name is called by its kind, its operator or brand, and its street. */
 export function poiHits(lang: Lang, r: BlockRead, q: SearchQuery): readonly SourcedHit[] {
   return distinct(
     objs(r.data).flatMap((p): readonly SourcedHit[] => {
-      const name = placeName(lang, p);
+      const name = placeName(lang, calledOf(p));
       const id = p["id"];
       const key = typeof id === "number" || typeof id === "string" ? String(id) : "";
-      if (name === null || !/^[1-9]\d{0,12}$/.test(key)) return [];
+      if (!/^[1-9]\d{0,12}$/.test(key)) return [];
       const town = str(p["place"]);
       // a car park is never named without its rule
       const where = [ruleText(lang, ruleOf(p)), town].filter((x) => x !== null);
