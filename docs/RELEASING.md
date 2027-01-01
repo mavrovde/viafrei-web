@@ -62,8 +62,8 @@ it chose, and why, in the run's summary.
   is stands in `packages/web/e2e/pages-tested.json`; a new one is entered there.
 - **Every page** (the layout, a global style, the middleware and what it is made of, a shared module, a dependency,
   what the browser tests are made of): the small set, which is one
-  page of every kind in German, on a phone and on a desktop, light and dark, with the tests all pages share, beside
-  the pages above.
+  page of every kind in German, on a phone and on a desktop, light and dark, with tests all pages share, the check of
+  every language's words and the check of every page's addresses and sources (`site`), beside the pages above. The shared tests it leaves out stand under `night` in the same table.
 - **Never nothing.** No page touched, or a change that cannot be judged, is the small set too, the latter with a warning.
 - **No chosen test is left out for its time:** more tests take more machines, sixteen at the most.
 

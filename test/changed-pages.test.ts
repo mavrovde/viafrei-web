@@ -126,16 +126,22 @@ describe("the choice before a release", () => {
     expect(c.reasons).toEqual([`${SRC}layouts/NewsPage.astro: news`]);
   });
 
+  it("words: a news entry, a text all pages take theirs from, and a page's own words have the check of every language", () => {
+    for (const f of ["news/facts/december-2026.ts", "news/i18n/el.json", "blocks/copy/el.json", "layouts/NewsPage.astro", "pages/[lang]/business.astro"]) expect(pick(SRC + f).tests, f).toContain("language");
+    expect(pick(`${SRC}layouts/AboutPage.astro`).tests).not.toContain("language");
+  });
   it("a change of every page: the small set, and beside it the pages that changed themselves", () => {
     const c = pick(`${SRC}layouts/Base.astro`, `${SRC}layouts/NewsPage.astro`);
     expect(c).toMatchObject({ pages: ["news"], small: true });
     for (const t of table.small) expect(c.tests).toContain(t);
+    // what stands on every page (addresses, links of the languages, credits) is read on every page by `site`, and its words by `language`
+    for (const f of ["layouts/Base.astro", "shared/credit-lines.ts", "site/source-list.ts"]) expect(pick(SRC + f).tests, f).toEqual(expect.arrayContaining(["language", "site"]));
     expect(pictureArgs(c)).toBe("--small --pages=news");
   });
 
   it("a test and a picture that changed run themselves; what is gone runs nothing", () => {
     const c = choose([...change("packages/web/e2e/tiles.e2e.ts", "packages/web/e2e/a11y-axe-3.e2e.ts", "packages/web/e2e/__screenshots__/linux/de-news-375-dark.png", `${SRC}layouts/AboutPage.astro`), { file: "packages/web/e2e/gone.e2e.ts", gone: true }, { file: `${SRC}components/Gone.astro`, gone: true }], world());
-    expect(c).toMatchObject({ pages: ["about"], small: false, tests: ["a11y-axe-1", "tiles"], pictures: ["de-news-375-dark.png"] });
+    expect(c).toMatchObject({ pages: ["about"], small: false, tests: ["a11y-axe-1", "site", "tiles"], pictures: ["de-news-375-dark.png"] });
     expect(pictureArgs(c)).toBe("--pages=about --shots=de-news-375-dark.png");
   });
 
@@ -162,9 +168,9 @@ describe("the choice before a release", () => {
     for (const [f, kinds] of Object.entries(table.tests)) if (kinds !== "site" && kinds.includes("motorway")) expect(c.tests, f).toContain(f);
   });
 
-  it("the machines: every chosen file on one of them, none much over its time, the small set on three at most", () => {
+  it("the machines: every chosen file on one of them, none much over its time, the small set on four at most", () => {
     const small = machines(pick(`${SRC}layouts/Base.astro`), table, cost);
-    expect(small.length).toBeLessThanOrEqual(3);
+    expect(small.length).toBeLessThanOrEqual(4);
     for (const c of [pick(`${SRC}layouts/Base.astro`), pick(`${SRC}layouts/MotorwayPage.astro`), pick(`${SRC}layouts/AboutPage.astro`)]) {
       const plan = machines(c, table, cost).map((m) => m.files.split(" "));
       expect(plan.flat().sort()).toEqual(c.tests.map((t) => `packages/web/e2e/${t}.e2e.ts`).sort());

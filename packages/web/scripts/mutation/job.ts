@@ -28,7 +28,7 @@ export type Job = {
 
 export type Fact =
   /** `reach`: a test, its time, whether it passed, and the mutants it comes by. */
-  | { readonly is: "test"; readonly id: string; readonly name: string; readonly ms: number; readonly ok: boolean; /** Why it failed. */ readonly error?: string; readonly by: readonly number[] }
+  | { readonly is: "test"; readonly id: string; readonly name: string; readonly ms: number; readonly ok: boolean; /** Why it failed: the message and what differs. */ readonly error?: string; readonly by: readonly number[] }
   /** `reach`: the mutants met outside every test, while the file is loaded or a suite set up. */
   | { readonly is: "loaded"; readonly by: readonly number[] }
   /** A mutant's turn begins. */

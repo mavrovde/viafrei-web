@@ -16,7 +16,8 @@ import { resolveMotorwayPage } from "../src/lib/motorway-page.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { withEntryLink } from "../src/site/source-entry.js";
-import { holdSourceRows, listedSources, sourceCredit, sourceRowsOf } from "../src/site/source-list.js";
+import { holdSourceRows, listedSources, sourceCredit, sourceCredits, sourceRowsOf } from "../src/site/source-list.js";
+import { RETRIEVAL_YEAR } from "../src/site/attribution-year.js";
 import { creditEntries } from "./credit-entries.js";
 import { renderWith, type Render } from "./invented-source.js";
 import { resolvePlacePageFromApi } from "./place-page-api.js";
@@ -97,5 +98,18 @@ describe("a credit line leads to its source's legal entry", () => {
     const linked = registerCreditHtml(sourceCredit("bkg_gvisys")!, "de").replace("</li>", ` · ${text}</li>`);
     expect(creditEntries(linked, NOW)).toEqual({ without: [expect.stringContaining(text.slice(0, 40))], linked: 1 });
     expect(creditEntries(`<p class="x">${text}</p>`, NOW).without).toHaveLength(1);
+  });
+  it("finds a line of the old year in the new one: an answer keeps the year it was read in", () => {
+    const dated = sourceCredits().filter((c) => c.text.includes(RETRIEVAL_YEAR));
+    expect(dated.length).toBeGreaterThan(9);
+    for (const now of [new Date("2027-01-01T12:00:00Z"), new Date("2028-01-01T12:00:00Z")]) {
+      for (const c of dated) {
+        for (const year of ["2026", String(now.getUTCFullYear())]) {
+          const line = c.text.replace(RETRIEVAL_YEAR, year);
+          expect(creditEntries(`<p class="x">${line}</p>`, now), `${c.id} ${year}`).toEqual({ without: [expect.stringContaining(year)], linked: 0 });
+        }
+        expect(creditEntries(registerCreditHtml(c, "de", { now: NOW }), now), c.id).toEqual({ without: [], linked: 1 });
+      }
+    }
   });
 });

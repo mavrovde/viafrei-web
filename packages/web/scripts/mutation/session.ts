@@ -80,7 +80,7 @@ export class Session {
 
   private heard(o: Outcome, failed: boolean): void {
     if (this.job.mode === "reach") {
-      this.tell({ is: "test", id: o.id, name: o.name, ms: Math.round(o.ms * 10) / 10, ok: !o.threw, ...(o.error === undefined ? {} : { error: o.error.split("\n")[0] ?? "" }), by: [...this.reached] });
+      this.tell({ is: "test", id: o.id, name: o.name, ms: Math.round(o.ms * 10) / 10, ok: !o.threw, ...(o.error === undefined ? {} : { error: o.error }), by: [...this.reached] });
       this.reached = this.loaded;
     } else if (this.job.mode === "try") {
       if (this.turns !== null) this.judged(this.turns, failed, o.ms);

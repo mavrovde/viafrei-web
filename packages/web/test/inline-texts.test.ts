@@ -36,6 +36,8 @@ const KEPT: Readonly<Record<string, string>> = {
   "lib/geoip-credit.ts CC BY 4.0": "a licence's name",
   "blocks/place-fuel.ts Hinweis zu den Kraftstoffpreisdaten": "a legal note, word for word in German",
   "lib/sid.ts Toll Collect (SID)": "a publisher's name",
+  "news/facts/december-2026.ts Rothenburg ob der Tauber": "a town's name, looked for in the news to mark it as one",
+  "news/facts/december-2026.ts ob der Tauber": "the part of that name no language declines",
   "blocks/motorway-strategies.ts Niedersächsische Landesbehörde": "a publisher's name",
   "components/MotorwayPlace.astro IP Geolocation by DB-IP": "a credit line, word for word",
   "components/MotorwayPlace.astro CC BY 4.0": "a licence's name",

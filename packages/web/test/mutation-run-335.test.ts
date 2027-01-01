@@ -142,6 +142,11 @@ describe("the verdicts, from what the files say", () => {
     expect(c.asked.map((a) => a.job.mutants)).toEqual([{ t: [1] }]);
   });
 
+  it("says why a test is red with no mutant on: its message and the lines that differ, not its name alone", async () => {
+    const red: Fact = { is: "test", id: "t", name: "puts files", ms: 1, ok: false, error: "expected [ …(1) ]\n+ tmp: ENOENT", by: [0] };
+    await expect(court(1, { "a.ts": [red] }, () => ({})).verdicts).rejects.toThrow("a.ts: puts files\n    expected [ …(1) ]\n    + tmp: ENOENT");
+  });
+
   it("judges nothing over red tests, but for one that reads the source's own text", async () => {
     await expect(court(1, { "a.ts": [reach("t", [0], 1, false)] }, () => ({})).verdicts).rejects.toThrow(RedTests);
     const c = court(1, { "a.ts": [reach("text", [0], 1, false), reach("t", [0])] }, () => ({ facts: [killed(0)] }));

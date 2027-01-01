@@ -3,9 +3,10 @@
  * its full legal information). It reads the finished HTML, so a line written by code nobody thought of is found too.
  */
 import { textOf } from "@viafrei/design";
-import { datedCredit } from "../src/site/attribution-year.js";
+import { creditsPrintedIn } from "../src/site/attribution-year.js";
 import { entryAnchor } from "../src/site/source-anchor.js";
 import { listedIdOf, sourceCredits } from "../src/site/source-list.js";
+import { RECORDED_SINCE } from "./recorded-since.js";
 
 /** An innermost paragraph or list item: its own opening tag, and its HTML up to its end or the next block's start. */
 const BLOCK = /<(p|li)\b([^>]*)>((?:(?!<\/?(?:p|li|ul|ol|div|footer|details)\b)[\s\S])*)/gu;
@@ -17,12 +18,13 @@ const BLOCK = /<(p|li)\b([^>]*)>((?:(?!<\/?(?:p|li|ul|ol|div|footer|details)\b)[
  */
 export function creditEntries(html: string, now: Date): { readonly without: readonly string[]; readonly linked: number } {
   const anchors = new Map<string, Set<string>>();
+  // a line with its year of retrieval stands in the year its answer was read in, not always in today's
+  const printed = creditsPrintedIn(html, now, RECORDED_SINCE);
   for (const c of sourceCredits()) {
     const id = listedIdOf({ family: c.id, text: c.text });
     if (id === null) continue;
-    for (const x of [c.text, c.altered]) {
-      if (x === null) continue;
-      const line = textOf(datedCredit(x, now));
+    for (const x of [c.text, c.altered].filter((t) => t !== null).flatMap(printed)) {
+      const line = textOf(x);
       anchors.set(line, (anchors.get(line) ?? new Set()).add(`#${entryAnchor(id)}"`));
     }
   }

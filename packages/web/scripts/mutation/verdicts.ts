@@ -64,7 +64,7 @@ async function reachOf(files: readonly string[], ask: Ask, atOnce: number, redAl
       if (f.is === "loaded") loads.set(file, new Set(f.by));
       if (f.is !== "test") continue;
       tests.push({ id: f.id, name: f.name, file, ms: f.ms, ok: f.ok, by: f.by, steady: true });
-      if (!f.ok && !redAllowed(f.name)) red.push(`${file}: ${f.name}`);
+      if (!f.ok && !redAllowed(f.name)) red.push(`${file}: ${f.name}${f.error === undefined ? "" : `\n${f.error}`.replaceAll("\n", "\n    ")}`);
     }
   };
   const one = async (): Promise<void> => {

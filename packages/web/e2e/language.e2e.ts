@@ -17,7 +17,8 @@ import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { tt } from "../src/home/copy.js";
 import { LIVE_LANGS, pathFor, type PageId } from "../src/site/pages.js";
-import { listedSources, refreshSourceList, type ListedSource } from "../src/site/source-list.js";
+import { NEWS_ENTRIES } from "../src/news/entries.js";
+import { listedSources, refreshSourceList, sourceCredits, type ListedSource } from "../src/site/source-list.js";
 import { placePath } from "../src/site/places.js";
 import { motorwayPath } from "../src/site/motorways.js";
 import { MOTORWAY_ENDS } from "../src/blocks/motorway-ends.js";
@@ -30,8 +31,6 @@ import { readFileSync } from "node:fs";
 import { appReference, type AppAny } from "../test/app-reference.js";
 const { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } = await appReference(import.meta.url, "@viafrei/digest");
 const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, POI_NEEDS, conditionAsRegistered } = await appReference(import.meta.url, "@viafrei/ingest");
-// the year rule is the site's own copy, held equal to the register's at every edge by test/attribution-year.test.ts
-import { datedCredit as datedAttribution } from "../src/site/attribution-year.js";
 const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 /** The stand-in's own credit texts: viafrei-api's synthetic example lines ("Synthetic data from family alpha, …"). */
@@ -44,14 +43,14 @@ const PAGES: readonly PageId[] = ["start", "connect", "developers", "business", 
 const LORRY = BLOCKS_COPY.de.place.lorry;
 const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
-  // A register line naming the year of retrieval ({Jahr}, #804) is printed with the render's Berlin year.
-  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => datedAttribution(r.text, new Date())),
+  // as the register writes it: `judge` reads {Jahr} (#804) as the year the line's answer was read in
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => String(r.text)),
   // A publisher's condition of use, printed German under its credit (#454, the RVWD line).
   // A dated condition (the VMZ Bremen lines, #641) is printed on a register page with its date named, never as {date}.
   ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
   // ... and its English form, which the register fixes as well and the API prints on a page it has no words of its own for
   ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
-  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => datedAttribution(r.attribution ?? "", new Date())),
+  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => String(r.attribution ?? "")),
   // What the site says of a source in its own words: its German text stands beside every translation of it (`ownNoteHtml`).
   ...[LORRY.notice, LORRY.hbCondition.replace(/ \([^()]*\{date\}[^()]*\)/u, ""), LORRY.banNote, LORRY.heavyTransportNote, BLOCKS_COPY.de.mw.lorry.note, BLOCKS_COPY.de.state.akd.note, tt("de", "tile.lifts.noWarranty")],
   // the city of Hamburg's own words on its car parks, quoted in German in every language
@@ -74,10 +73,13 @@ const VERBATIM: readonly string[] = [
  * notes, the German conditions): licence text on the connect page alone. Any other German there is still a finding.
  */
 const STATED: string[] = [];
+/** The credits of the news entries as the list states them: a source the image's copy does not hold is known from the list alone. */
+const NEWS_CREDITS: string[] = [];
+/** What one page alone may print besides. */
+const OWN_LINES: Partial<Record<PageId, readonly string[]>> = { connect: STATED, news: NEWS_CREDITS };
 const statedOf = (s: ListedSource): readonly string[] => {
   const f = s.facts;
-  // a line naming the year of retrieval is printed with the render's Berlin year
-  const line = datedAttribution(s.credit.text, new Date());
+  const line = s.credit.text;
   if (f === null) return [line];
   const licence = f.licence.kind === "own" ? [] : [f.licence.name];
   return [line, ...licence, f.publisherName, f.sourceName, f.databaseName, f.changes, f.summary, ...f.parts, ...f.notes.de, ...f.notes.en, ...f.conditions.filter((c) => c.kind !== "share_alike" || c.lang === "de").map((c) => c.text)].filter((x) => x !== null);
@@ -93,6 +95,8 @@ beforeAll(async () => {
   api = await startApiStandIn();
   expect(await refreshSourceList({ baseUrl: api.url }), "the stand-in's source list").toBe(true);
   STATED.push(...listedSources().flatMap(statedOf));
+  const credited = new Set(NEWS_ENTRIES.flatMap((e) => e.credits));
+  NEWS_CREDITS.push(...sourceCredits().filter((c) => credited.has(c.id)).map((c) => c.text));
   asks = await startMcpStub();
   shell = await startShell(PORT, { VIAFREI_API_URL: api.url, WEB_MCP_URL: asks.url, IMPRESSUM_NAME: "Site Probe", IMPRESSUM_STREET: "Probeweg 3", IMPRESSUM_CITY: "00000 Probe", IMPRESSUM_EMAIL: "site@example.invalid" });
   browser = await chromium.launch();
@@ -121,7 +125,7 @@ describe("translated pages speak only their own language (#449)", () => {
           // the check read the page: a page whose text it could not reach would pass on nothing
           expect(text.texts.length, path).toBeGreaterThan(20);
           if (id === "start") expect(text.otherLang.filter((x) => x.lang === "de").length, `${path}: the tiles' credit lines were read`).toBeGreaterThan(3);
-          const findings = judge(lang, text, id === "connect" ? [...VERBATIM, ...STATED] : VERBATIM, USED, PUBLISHERS);
+          const findings = judge(lang, text, [...VERBATIM, ...(OWN_LINES[id] ?? [])], USED, PUBLISHERS);
           expect(findings.map((f) => `${f.why} @ ${f.where}: ${f.text}`), path).toEqual([]);
         } finally {
           await page.close();

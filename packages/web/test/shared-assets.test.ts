@@ -14,15 +14,20 @@ import { withAssetRule } from "../src/server/assets.js";
 import { publishAssets, publishStep, releasesToKeep } from "../src/server/publish-assets.js";
 import { sharedAssets, sharedReader, withSharedAssets } from "../src/server/shared-assets.js";
 
-/** What happens in the folder each time a file has got its name there. */
+/** What happens in the folder each time a file has got its name there, and before each look at a file's age. */
 const onPlaced = vi.hoisted(() => ({ then: (_: string): void => undefined }));
+const onAge = vi.hoisted(() => ({ first: (_: string): void => undefined }));
 vi.mock("node:fs/promises", async (original) => {
   const real = await original<typeof FsPromises>();
   const link = async (from: string, to: string): Promise<void> => {
     await real.link(from, to);
     onPlaced.then(to);
   };
-  return { ...real, link };
+  const stat = (path: string): Promise<unknown> => {
+    onAge.first(path);
+    return real.stat(path);
+  };
+  return { ...real, link, stat };
 });
 
 const DAY = 86_400_000;
@@ -41,6 +46,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   onPlaced.then = () => undefined;
+  onAge.first = () => undefined;
   restore();
   rmSync(root, { recursive: true, force: true });
 });
@@ -111,6 +117,19 @@ describe("a release put into the shared folder", () => {
     }
     await start(a);
     expect(readdirSync(join(shared, "tmp"))).toEqual(["writing"]);
+  });
+
+  it("a file another start puts in its place between the list and the look at its age is no fault, and the ones after it are cleared", async () => {
+    const a = release("a", ["a.js"]);
+    await start(a);
+    const tmp = join(shared, "tmp");
+    for (const name of ["1", "2"]) {
+      writeFileSync(join(tmp, name), "");
+      utimesSync(join(tmp, name), new Date(T0 - 3000), new Date(T0 - 3000));
+    }
+    onAge.first = (path) => { if (path === join(tmp, "1")) rmSync(path); };
+    expect(await start(a)).toMatchObject({ present: ["a.js"], failed: [] });
+    expect(readdirSync(tmp)).toEqual([]);
   });
 });
 
