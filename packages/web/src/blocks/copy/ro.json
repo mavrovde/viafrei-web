@@ -483,8 +483,8 @@
     "rules": {
       "head": "Pe orice autostradă",
       "link": "Pe orice autostradă: viteză, culoar de urgență, numere de urgență",
-      "speed": "Pe autostrăzi nu există o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. Cine circulă mai repede poate purta o parte din răspundere la un accident. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Culoarul de salvare: de îndată ce traficul se blochează pe o autostradă sau pe un drum extraurban cu cel puțin două benzi pe sens, între banda cea mai din stânga și cea de lângă ea se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
+      "speed": "Pentru autoturisme și motociclete fără remorcă nu există pe autostrăzi o limită generală de viteză acolo unde niciun indicator nu dispune altfel; viteza recomandată este de 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Culoarul de salvare: de îndată ce vehiculele de pe o autostradă sau de pe un drum extraurban cu cel puțin două benzi pe sens circulă doar la pas sau stau pe loc, între banda cea mai din stânga și cea din dreapta ei se lasă liber un culoar – imediat, nu abia când apar girofarurile. (§ 11 Abs. 2 StVO)",
       "numbers": "112 cheamă ambulanța și pompierii (în toată Europa), 110 poliția – gratuit din orice rețea, chiar și fără credit. (Notrufverordnung (NotrufV))",
       "reviewed": "Verificat la {d} · Cu titlu informativ, nu consultanță juridică."
     },
@@ -756,7 +756,7 @@
     },
     "ban": {
       "head": "Interdicția de circulație pentru camioane",
-      "scope": "Duminica și în zilele de sărbătoare, între orele 0 și 22, camioanele de peste 7,5 t și camioanele cu remorcă nu au voie să circule. (§ 30 Abs. 3 StVO)",
+      "scope": "Duminica și în zilele de sărbătoare, între orele 0 și 22, camioanele de peste 7,5 t și camioanele cu remorcă nu au voie să transporte mărfuri în scop profesional sau contra cost; sunt interzise și cursele goale aferente. (§ 30 Abs. 3 StVO)",
       "now": "Astăzi ({why}) interdicția se aplică până la {t}.",
       "nowLands": "Astăzi ({why}) interdicția se aplică până la {t} – pe această autostradă doar în: {lands}.",
       "nextOne": "Următoarea zi cu interdicție: {list}.",
@@ -1332,9 +1332,10 @@
     },
     "zone": {
       "head": "Zonă cu emisii reduse",
-      "green": "{name}: zonă cu emisii reduse — intrare doar cu autocolantul verde (grupa de emisii 4).",
-      "plaque": "Este obligatoriu autocolantul verde (grupa de emisii 4). Îl eliberează serviciile de înmatriculare, TÜV/DEKRA/GTÜ/KÜS și atelierele autorizate, la prezentarea certificatului de înmatriculare (partea I).",
-      "excluded": "{name} are o zonă cu emisii reduse; nu avem voie să transmitem datele ei. Fără autocolant verde, mai bine nu intrați.",
+      "named": "{name}: zonă cu emisii reduse.",
+      "sign": "Indicatoarele arată autocolantul verde (grupa de emisii 4).",
+      "plaque": "În zona cu emisii reduse se poate intra de regulă numai cu autocolantul verde pe parbriz. Sunt exceptate, printre altele, motocicletele, vehiculele de epocă cu numărul de înmatriculare corespunzător și vehiculele cu număr E (E-Kennzeichen), autocolant E (E-Plakette) sau un marcaj pe care alt stat îl eliberează special pentru vehicule electrice. Autocolantul verde îl eliberează serviciile de înmatriculare, TÜV/DEKRA/GTÜ/KÜS și atelierele autorizate.",
+      "excluded": "{name} are o zonă cu emisii reduse; nu avem voie să transmitem datele ei.",
       "lifted": "{name}: zona cu emisii reduse a fost desființată la {d}; acolo nu mai este nevoie de autocolant — decid indicatoarele de pe loc.",
       "reviewed": "Verificat la {d} · Informativ, nu este consultanță juridică.",
       "ask": "Ce reguli se aplică în zona cu emisii reduse din {place}?",

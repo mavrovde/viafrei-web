@@ -36,6 +36,7 @@ import { PLACE_LIMITS, PLACE_RINGS_M } from "../features/place/rules.js";
 import type { Point } from "../features/place/cells.js";
 import { footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
 import { LAMP_CARD } from "../features/motorway/ampel.js";
+import { zoneRulesHtml } from "./zone-rules.js";
 
 /** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
 export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
@@ -270,10 +271,12 @@ const ZONE_VERDICTS: ReadonlySet<unknown> = new Set(["inside", "transfer", "outs
 const NATIONAL_ZONES = "uba_umweltzonen";
 
 /**
- * A zone row's name as today's card names it (today's site's `zoneNameOf`): the publisher's own name where it names
- * one, the word "Umweltzone" with its city where the name is a register key or lacks the city.
+ * A zone row's name: the API's own (`label`, never a register key), else as the site makes it of the row: the publisher's
+ * name where it names one, the word "Umweltzone" with its city where the name is a register key or lacks the city.
  */
 function zoneNameOf(row: Readonly<Record<string, unknown>>): string {
+  const label = str(row["label"]);
+  if (label !== null) return label;
   const name = str(row["name"]) ?? "";
   const city = str(row["city"]);
   if (row["sourceFamily"] === NATIONAL_ZONES || REGISTER_KEY.test(name)) return city === null ? `Umweltzone (${str(row["publisher"]) ?? ""})` : `Umweltzone ${city}`;
@@ -303,8 +306,8 @@ function zoneEntryOf(data: Readonly<Record<string, unknown>>, plaque: Readonly<R
 }
 
 /**
- * The zone in full: "<name>: <what the zone covers> <the green plaque, or why its data is not given> (<source>; <what
- * is not confirmed>)"; null when the answer carries no description or no source (the plain sentences then speak). The
+ * The zone in full: "<name>: <what the zone covers> <the plaque on its signs, or why its data is not given> (<source>;
+ * <what is not confirmed>)"; null when the answer carries no description or no source (the plain sentences then speak). The
  * API writes in German and English. On another language's page a green zone's description stands in English, marked as
  * that, and the rest is the page's own; a zone that is lifted or not given is said by the plain sentences alone.
  */
@@ -315,10 +318,10 @@ function wholeZoneSentence(lang: Lang, e: ZoneEntry): string | null {
   if (e.zone === null || e.source === null || (!own && !green)) return null;
   const z = BLOCKS_COPY[lang].place.zone;
   const zone = own ? esc(e.zone) : `<span lang="${apiLang}">${esc(e.zone)}</span>`;
-  const rule = green ? z.plaque : e.excludedText;
+  const more = green ? z.sign : e.excludedText;
   const doubt = own || e.unconfirmedNote === null ? e.unconfirmedNote : z.doubt.replace(/\.$/u, "");
   const open = doubt === null ? "" : `; ${esc(doubt)}`;
-  return `${nameHtml(e.name)}: ${zone}${rule === null ? "" : ` ${esc(rule)}`} (${nameHtml(e.source)}${open})`;
+  return `${nameHtml(e.name)}: ${zone}${more === null ? "" : ` ${esc(more)}`} (${nameHtml(e.source)}${open})`;
 }
 
 /** `copy` filled with the entry's name (as a name) and `d`, escaped. */
@@ -326,7 +329,7 @@ const withName = (copy: string, name: string, d = ""): string => esc(fill(copy, 
 
 /**
  * The entry's sentence: the zone in full (`wholeZoneSentence`), else in short: a lifted zone says so and when, a zone
- * whose data may not be passed on says that, a green zone what entering takes, each with its open doubt and its source.
+ * whose data may not be passed on says that, a green zone which plaque its signs show, each with its open doubt and its source.
  * An entry without a plaque says nothing: the answer does not carry an entry's lifted day, so it cannot tell a lifted
  * zone from none, and a lifted one must never read "has no zone".
  */
@@ -338,7 +341,7 @@ function zoneEntryHtml(lang: Lang, e: ZoneEntry, liftedOn: string | null): strin
   const tail = (e.unconfirmed === null ? "" : ` ${esc(z.doubt)}`) + (source === null ? "" : ` ${esc(fill(z.source, { s: "\u0000" })).replace("\u0000", () => nameHtml(source))}`);
   if (liftedOn !== null) return withName(z.lifted, e.name, calendarDay(liftedOn, lang)) + tail;
   if (!e.covered) return withName(z.excluded, e.name) + tail;
-  return e.plakette === "green" ? withName(z.green, e.name) + tail : "";
+  return e.plakette === "green" ? `${withName(z.named, e.name)} ${esc(z.sign)}${tail}` : "";
 }
 
 /** A boundary's distance: metres to 10, from a kilometre on kilometres to one decimal, in the page's notation. */
@@ -355,7 +358,8 @@ function zoneVerdictText(lang: Lang, v: Readonly<Record<string, unknown>>, zones
   const z = BLOCKS_COPY[lang].place.zone;
   const rowOf = (key: unknown): Readonly<Record<string, unknown>> | undefined => zones.find((x) => x["key"] === key);
   if (v["kind"] === "transfer") {
-    const area = str(rowOf(v["transfer"])?.["name"]) ?? str(v["releasedAreaName"]);
+    const row = rowOf(v["transfer"]);
+    const area = str(row?.["label"]) ?? str(row?.["name"]) ?? str(v["releasedAreaName"]);
     return area === null ? null : fill(z.zoneReleased, { where, zone: area });
   }
   const row = rowOf(v["zone"]);
@@ -380,8 +384,8 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   return esc(verdict + plaque + date);
 }
 
-/** The zone block's two sentences from the answer: the boundary's (empty when none answers) and the entry's (empty when none speaks). */
-type ZoneSentences = { readonly boundary: string; readonly sentence: string; readonly entry: ZoneEntry | null };
+/** The zone block's sentences from the answer: the boundary's (empty when none answers), the entry's (empty when none speaks) and those on entering, where one of the two speaks of a zone in force. */
+type ZoneSentences = { readonly boundary: string; readonly sentence: string; readonly entry: ZoneEntry | null; readonly rules: readonly string[] };
 
 /**
  * Which sentences the answer gives (today's `rulesHintFor`): the boundary's when its verdict answers for the point and
@@ -398,7 +402,9 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
   const answers = v !== null && ZONE_VERDICTS.has(v["kind"]) && liftedOn === null;
   const boundary = answers ? zoneBoundaryHtml(lang, v, arr(data["zones"]).filter(isObj), where, entry === null) : "";
   const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn);
-  return { boundary, sentence, entry };
+  // a zone in force is spoken of: the one around the point, for which no entry speaks (the block stands only with its boundary's sentence), or the entry's own
+  const inForce = entry === null ? plaque?.["from"] === "national_fact" : liftedOn === null && (entry.plakette === "green" || !entry.covered);
+  return { boundary, sentence, entry, rules: inForce ? zoneRulesHtml(lang, data) : [] };
 }
 
 /** The zone block's question to an assistant, naming the place (or the entry's town). */
@@ -422,7 +428,7 @@ const noteOf = (html: string): string => (html === "" ? "" : `<p class="pcard__n
  * Today's low-emission-zone block after the cards of a point (today's site's `rulesHtml`): shown when the published
  * boundary answers for the point (inside, in a released area, outside within reach; a lifted zone's boundary is not
  * shown) or the curated list's entry for the point's Gemeinde says something. Its boundary sentence, its entry's
- * sentence, the review date, the question to an assistant and the answer's credits. A read that failed shows nothing,
+ * sentence, who may enter (`zoneRulesHtml`), the review date, the question to an assistant and the answer's credits. A read that failed shows nothing,
  * as today's. Without the point's Gemeinde (its read was late or failed) its own entry was not asked, and a town whose
  * zone data may not be passed on speaks through that entry alone: "outside the zone of <neighbour>" would then read as
  * all clear, so only a point inside a published boundary is told.
@@ -434,7 +440,7 @@ const zoneAside = (lang: Lang, body: string): string => `<aside class="place__ru
 function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean): string {
   if (!isObj(r.data)) return "";
   if (town === null && !(isObj(r.data["zoneVerdict"]) && r.data["zoneVerdict"]["kind"] === "inside")) return "";
-  const { boundary, sentence, entry } = zoneSentencesOf(lang, r.data, { town, centre });
+  const { boundary, sentence, entry, rules } = zoneSentencesOf(lang, r.data, { town, centre });
   if (boundary === "" && sentence === "") return "";
   const z = BLOCKS_COPY[lang].place.zone;
   const reviewed = str(r.data["reviewedOn"]);
@@ -443,6 +449,7 @@ function zoneOf(lang: Lang, r: BlockRead, town: string | null, centre: boolean):
     lang,
     noteOf(boundary) +
     noteOf(sentence) +
+    rules.map(noteOf).join("") +
     zoneUnknownHtml(lang, r) +
     reviewedHtml +
     zoneAskHtml(lang, town ?? entry?.name ?? null) +

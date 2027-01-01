@@ -483,8 +483,8 @@
     "rules": {
       "head": "Uz katra autobāna",
       "link": "Uz katras automaģistrāles: ātrums, glābēju koridors, ārkārtas tālruņi",
-      "speed": "Uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. Braucot ātrāk, avārijā jūs varat uzņemties daļu atbildības. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Glābšanas koridors: tiklīdz satiksme palēninās uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā, atstājiet brīvu joslu starp kreisāko joslu un blakus esošo — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
+      "speed": "Vieglajām automašīnām un motocikliem bez piekabes uz autobāna nav vispārēja ātruma ierobežojuma, kur zīme nenosaka citādi; ieteicamais ātrums ir 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Glābšanas koridors: tiklīdz transportlīdzekļi uz autobāna vai ārpilsētas ceļa ar vismaz divām joslām katrā virzienā brauc tikai soļošanas ātrumā vai stāv, atstājiet brīvu joslu starp kreisāko joslu un to, kas atrodas pa labi no tās — nekavējoties, nevis tikai tad, kad ierodas bākugunis. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – neatliekamā medicīniskā palīdzība un ugunsdzēsēji (visā Eiropā), 110 – policija — bez maksas no jebkura tīkla, ar vai bez kredīta. (Notrufverordnung (NotrufV))",
       "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija."
     },
@@ -756,7 +756,7 @@
     },
     "ban": {
       "head": "Kravas automašīnu braukšanas aizliegums",
-      "scope": "Svētdienās un svētku dienās kravas automašīnām virs 7,5 t un kravas automašīnām ar piekabēm braukt aizliegts no 00:00 līdz 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "Svētdienās un svētku dienās no 00:00 līdz 22:00 kravas automašīnām virs 7,5 t un kravas automašīnām ar piekabēm aizliegts pārvadāt kravas komerciāli vai par samaksu; aizliegti arī ar to saistītie tukšbraucieni. (§ 30 Abs. 3 StVO)",
       "now": "Šodien ({why}) aizliegums ir spēkā līdz {t}.",
       "nowLands": "Šodien ({why}) aizliegums ir spēkā līdz {t} – gar šo autobānu tikai: {lands}.",
       "nextOne": "Nākamā aizlieguma diena: {list}.",
@@ -1332,9 +1332,10 @@
     },
     "zone": {
       "head": "Zemu emisiju zona",
-      "green": "{name}: zemu emisiju zona — iebraukt tikai ar zaļo uzlīmi (emisiju grupa 4).",
-      "plaque": "Vajadzīga zaļā uzlīme (emisiju grupa 4). To izsniedz transportlīdzekļu reģistrācijas iestādes, TÜV/DEKRA/GTÜ/KÜS un pilnvarotas darbnīcas, uzrādot reģistrācijas apliecību (I daļa).",
-      "excluded": "{name} ir zemu emisiju zona; tās datus mēs nedrīkstam nodot. Bez zaļās uzlīmes labāk neiebrauciet.",
+      "named": "{name}: zemu emisiju zona.",
+      "sign": "Zīmēs norādīta zaļā uzlīme (emisiju grupa 4).",
+      "plaque": "Zemu emisiju zonā parasti drīkst iebraukt tikai ar zaļo uzlīmi uz priekšējā stikla. Izņēmumi cita starpā ir motocikli, vēsturiskie spēkrati ar atbilstošu numura zīmi un transportlīdzekļi ar E numura zīmi (E-Kennzeichen), E uzlīmi (E-Plakette) vai apzīmējumu, ko cita valsts izsniedz īpaši elektrotransportlīdzekļiem. Zaļo uzlīmi izsniedz transportlīdzekļu reģistrācijas iestādes, TÜV/DEKRA/GTÜ/KÜS un pilnvarotas darbnīcas.",
+      "excluded": "{name} ir zemu emisiju zona; tās datus mēs nedrīkstam nodot.",
       "lifted": "{name}: zemu emisiju zona atcelta {d}; uzlīme tur vairs nav vajadzīga — izšķir ceļa zīmes uz vietas.",
       "reviewed": "Pārskatīts {d} · Informācija, nevis juridiska konsultācija.",
       "ask": "Kādi noteikumi ir spēkā zemu emisiju zonā vietā {place}?",

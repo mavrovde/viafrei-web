@@ -471,8 +471,8 @@
     "rules": {
       "head": "Su ogni autostrada",
       "link": "Su ogni autostrada: velocità, corridoio di soccorso, numeri di emergenza",
-      "speed": "In autostrada non c’è un limite di velocità generale dove nessun cartello dispone diversamente; la velocità consigliata è di 130 km/h. Chi va più veloce può essere corresponsabile in caso di incidente. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Corridoio di emergenza: non appena il traffico rallenta su un’autostrada o una strada extraurbana con almeno due corsie per senso di marcia, va lasciato libero un corridoio tra la corsia più a sinistra e quella accanto — subito, non quando arrivano i lampeggianti blu. (§ 11 Abs. 2 StVO)",
+      "speed": "Per le auto e le moto senza rimorchio in autostrada non c’è un limite di velocità generale dove nessun cartello dispone diversamente; la velocità consigliata è di 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Corridoio di emergenza: non appena i veicoli su un’autostrada o una strada extraurbana con almeno due corsie per senso di marcia procedono solo a passo d’uomo o sono fermi, va lasciato libero un corridoio tra la corsia più a sinistra e quella alla sua destra — subito, non quando arrivano i lampeggianti blu. (§ 11 Abs. 2 StVO)",
       "numbers": "Il 112 chiama ambulanza e vigili del fuoco (in tutta Europa), il 110 la polizia — gratis da qualsiasi rete, anche senza credito. (Notrufverordnung (NotrufV))",
       "reviewed": "Verificato il {d} · A titolo informativo, non è consulenza legale."
     },
@@ -732,7 +732,7 @@
     },
     "ban": {
       "head": "Divieto di circolazione per i mezzi pesanti",
-      "scope": "La domenica e nei giorni festivi i mezzi pesanti oltre 7,5 t e i mezzi pesanti con rimorchio non possono circolare dalle 0:00 alle 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "La domenica e nei giorni festivi, dalle 0:00 alle 22:00, i mezzi pesanti oltre 7,5 t e i mezzi pesanti con rimorchio non possono trasportare merci a fini commerciali o a pagamento; sono vietati anche i relativi viaggi a vuoto. (§ 30 Abs. 3 StVO)",
       "now": "Oggi ({why}) il divieto vale fino alle {t}.",
       "nowLands": "Oggi ({why}) il divieto vale fino alle {t} – lungo questa autostrada solo in: {lands}.",
       "nextOne": "Prossimo giorno di divieto: {list}.",
@@ -1293,9 +1293,10 @@
     },
     "zone": {
       "head": "Zona a basse emissioni",
-      "green": "{name}: zona a basse emissioni — accesso solo con il bollino verde (classe di emissione 4).",
-      "plaque": "È obbligatorio il bollino verde (classe di emissione 4). Lo rilasciano gli uffici di immatricolazione, TÜV/DEKRA/GTÜ/KÜS e le officine autorizzate dietro presentazione della carta di circolazione (parte I).",
-      "excluded": "{name} ha una zona a basse emissioni; non possiamo trasmetterne i dati. Senza bollino verde è meglio non entrare.",
+      "named": "{name}: zona a basse emissioni.",
+      "sign": "I suoi cartelli indicano il bollino verde (classe di emissione 4).",
+      "plaque": "Di norma nella zona a basse emissioni si può entrare solo con il bollino verde sul parabrezza. Sono esentati, tra gli altri, i motocicli, i veicoli d’epoca con la targa corrispondente e i veicoli con targa E (E-Kennzeichen), bollino E (E-Plakette) o un contrassegno che un altro Paese rilascia appositamente per i veicoli elettrici. Il bollino verde è rilasciato dagli uffici di immatricolazione, da TÜV/DEKRA/GTÜ/KÜS e dalle officine autorizzate.",
+      "excluded": "{name} ha una zona a basse emissioni; non possiamo trasmetterne i dati.",
       "lifted": "{name}: la zona a basse emissioni è stata abolita il {d}; lì non serve più alcun bollino — fa fede la segnaletica sul posto.",
       "reviewed": "Verificato il {d} · A titolo informativo, non è consulenza legale.",
       "ask": "Quali regole valgono per la zona a basse emissioni di {place}?",

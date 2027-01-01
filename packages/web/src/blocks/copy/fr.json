@@ -471,8 +471,8 @@
     "rules": {
       "head": "Sur chaque autoroute",
       "link": "Sur toutes les autoroutes : vitesse, couloir de secours, numéros d’urgence",
-      "speed": "Sur l’autoroute allemande, il n’y a pas de limitation générale de vitesse là où aucun panneau n’indique le contraire ; la vitesse conseillée est de 130 km/h. Si vous roulez plus vite, vous pouvez être tenu pour coresponsable en cas d’accident. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Couloir de secours : dès que le trafic ralentit sur une autoroute ou une route hors agglomération ayant au moins deux voies par sens, laissez un couloir libre entre la voie la plus à gauche et sa voisine — immédiatement, pas seulement à l’arrivée des gyrophares. (§ 11 Abs. 2 StVO)",
+      "speed": "Pour les voitures et les motos sans remorque, il n’y a pas de limitation générale de vitesse sur l’autoroute allemande là où aucun panneau n’indique le contraire ; la vitesse conseillée est de 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Couloir de secours : dès que les véhicules d’une autoroute ou d’une route hors agglomération ayant au moins deux voies par sens ne roulent plus qu’au pas ou sont à l’arrêt, laissez un couloir libre entre la voie la plus à gauche et celle située à sa droite — immédiatement, pas seulement à l’arrivée des gyrophares. (§ 11 Abs. 2 StVO)",
       "numbers": "Le 112 joint les secours et les pompiers (dans toute l’Europe), le 110 la police — gratuitement depuis n’importe quel réseau, avec ou sans crédit. (Notrufverordnung (NotrufV))",
       "reviewed": "Vérifié le {d} · À titre d’information, pas un conseil juridique."
     },
@@ -732,7 +732,7 @@
     },
     "ban": {
       "head": "Interdiction de circuler pour les poids lourds",
-      "scope": "Les dimanches et jours fériés, les poids lourds de plus de 7,5 t et les camions avec remorque ne peuvent pas circuler entre 0 h et 22 h. (§ 30 Abs. 3 StVO)",
+      "scope": "Les dimanches et jours fériés, entre 0 h et 22 h, les poids lourds de plus de 7,5 t et les camions avec remorque ne peuvent pas transporter de marchandises à titre professionnel ou contre rémunération ; les trajets à vide qui s’y rattachent sont également interdits. (§ 30 Abs. 3 StVO)",
       "now": "Aujourd’hui ({why}), l’interdiction s’applique jusqu’à {t}.",
       "nowLands": "Aujourd’hui ({why}), l’interdiction s’applique jusqu’à {t} – le long de cette autoroute seulement dans les Länder suivants : {lands}.",
       "nextOne": "Prochain jour d’interdiction : {list}.",
@@ -1293,9 +1293,10 @@
     },
     "zone": {
       "head": "Zone à faibles émissions",
-      "green": "{name} : zone à faibles émissions — accès uniquement avec la vignette verte (groupe d’émissions 4).",
-      "plaque": "Obligatoire : la vignette verte (groupe d’émissions 4). Elle est délivrée par les services d’immatriculation, TÜV/DEKRA/GTÜ/KÜS et les garages agréés sur présentation du certificat d’immatriculation (partie I).",
-      "excluded": "{name} a une zone à faibles émissions ; nous ne pouvons pas en transmettre les données. Sans vignette verte, mieux vaut ne pas y entrer.",
+      "named": "{name} : zone à faibles émissions.",
+      "sign": "Ses panneaux indiquent la vignette verte (groupe d’émissions 4).",
+      "plaque": "En règle générale, on ne peut entrer dans la zone à faibles émissions qu’avec la vignette verte sur le pare-brise. En sont dispensés, entre autres, les motos, les véhicules de collection portant la plaque correspondante et les véhicules portant une plaque E (E-Kennzeichen), une vignette E (E-Plakette) ou un signe distinctif qu’un autre pays délivre spécialement aux véhicules électriques. La vignette verte est délivrée par les services d’immatriculation, TÜV/DEKRA/GTÜ/KÜS et les garages agréés.",
+      "excluded": "{name} a une zone à faibles émissions ; nous ne pouvons pas en transmettre les données.",
       "lifted": "{name} : la zone à faibles émissions a été supprimée le {d} ; aucune vignette n’y est plus nécessaire — la signalisation sur place fait foi.",
       "reviewed": "Vérifié le {d} · À titre d’information, pas un conseil juridique.",
       "ask": "Quelles règles s’appliquent à la zone à faibles émissions de {place} ?",

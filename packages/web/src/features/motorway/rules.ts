@@ -11,8 +11,8 @@ import { type Lang, pathFor } from "../../site/pages.js";
 import { EDITORIAL_LICENCE } from "../../shared/licence-class.js";
 import { sourceCredit } from "../../site/source-list.js";
 
-/** The day today's page's curated motorway rules were last read against their sources (its `RULES_LAST_REVIEWED`). */
-const RULES_REVIEWED = "2026-09-19";
+/** The day the motorway rules of `mw.rules` were last read against the law. */
+const RULES_REVIEWED = "2027-01-01";
 
 /** The statutes the rule lines cite: proper names, printed as the law writes them in every language. */
 const CITATIONS: readonly string[] = ["Autobahn-Richtgeschwindigkeits-V", "Notrufverordnung (NotrufV)", "§ 11 Abs. 2 StVO", "§ 30 Abs. 3 StVO", "§ 30 Abs. 4 StVO"];

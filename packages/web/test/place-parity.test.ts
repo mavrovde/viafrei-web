@@ -163,10 +163,11 @@ describe("the place page's cards against today's", () => {
     }
   });
 
-  it.each([...LIVE_LANGS])("%s: the entry's sentence says what entering the zone takes", async (lang) => {
+  it.each([...LIVE_LANGS])("%s: the entry's sentence says which plaque the zone's signs show, the next one who may enter", async (lang) => {
     const { html } = await pageOf(lang);
+    const z = BLOCKS_COPY[lang].place.zone;
     const check = (h: string): void => {
-      expect(all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p))[1]).toBe(fill(BLOCKS_COPY[lang].place.zone.green, { name: "Köln" }));
+      expect(all(ZONE_BLOCK.exec(h)?.[0] ?? "", "p.pcard__note").map((p) => text(p)).slice(1, 3)).toEqual([`${fill(z.named, { name: "Köln" })} ${z.sign}`, z.plaque]);
     };
     turnsRed(check, html, html.replace(ZONE_BLOCK, ""));
   });

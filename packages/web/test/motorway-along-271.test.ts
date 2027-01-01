@@ -428,21 +428,21 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
   const notes = (h: string): string[] => all(h, "p.pcard__note").map((p) => text(p));
   const CITY = { name: "Köln", zone: "Umweltzone Köln: das Stadtgebiet innerhalb der Ringe.", plakette: "green", covered: true, excluded: false, excludedText: null, liftedOn: null, reviewedOn: "2026-10-22", source: "Umweltbundesamt, Liste der Umweltzonen", sourceUrl: "https://example.test", unconfirmed: null, unconfirmedNote: null };
 
-  it("German and English print the whole sentence: name, zone, the green plaque or the excluded text, the source and its open doubt", () => {
-    expect(notes(zoneOf("de", blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.de.place.zone.plaque} (${CITY.source})`);
+  it("German and English print the whole sentence: name, zone, the plaque on its signs or the excluded text, the source and its open doubt", () => {
+    expect(notes(zoneOf("de", blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.de.place.zone.sign} (${CITY.source})`);
     const doubt = { ...CITY, unconfirmed: "the exact edge", unconfirmedNote: "not confirmed: the exact edge — check the source" };
-    expect(notes(zoneOf("en", blockOfRules(doubt)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.en.place.zone.plaque} (${CITY.source}; ${doubt.unconfirmedNote})`);
+    expect(notes(zoneOf("en", blockOfRules(doubt)))[0]).toBe(`Köln: ${CITY.zone} ${BLOCKS_COPY.en.place.zone.sign} (${CITY.source}; ${doubt.unconfirmedNote})`);
     const excluded = { ...CITY, plakette: null, covered: false, excluded: true, zone: "Umweltzone.", excludedText: "Its data is under a closed licence." };
     expect(notes(zoneOf("en", blockOfRules(excluded)))[0]).toBe(`Köln: Umweltzone. Its data is under a closed licence. (${CITY.source})`);
     const lifted = { ...CITY, plakette: null, zone: "Lifted on 22.02.2024." };
     expect(notes(zoneOf("en", blockOfRules(lifted)))[0]).toBe(`Köln: Lifted on 22.02.2024. (${CITY.source})`);
     // no description carried: the plain sentence speaks
-    expect(notes(zoneOf("de", blockOfRules({ ...CITY, zone: null })))[0]).toBe(`${fill(BLOCKS_COPY.de.place.zone.green, { name: "Köln" })} ${fill(BLOCKS_COPY.de.place.zone.source, { s: CITY.source })}`);
+    expect(notes(zoneOf("de", blockOfRules({ ...CITY, zone: null })))[0]).toBe(`${fill(BLOCKS_COPY.de.place.zone.named, { name: "Köln" })} ${BLOCKS_COPY.de.place.zone.sign} ${fill(BLOCKS_COPY.de.place.zone.source, { s: CITY.source })}`);
   });
 
-  it.each(LIVE_LANGS)("the whole sentence in %s: name, zone, the plaque's rule in the page's words, the source", (lang) => {
+  it.each(LIVE_LANGS)("the whole sentence in %s: name, zone, the plaque on its signs in the page's words, the source; then who may enter", (lang) => {
     const z = BLOCKS_COPY[lang].place.zone;
-    expect(notes(zoneOf(lang, blockOfRules(CITY)))[0]).toBe(`Köln: ${CITY.zone} ${z.plaque} (${CITY.source})`);
+    expect(notes(zoneOf(lang, blockOfRules(CITY))).slice(0, 2)).toEqual([`Köln: ${CITY.zone} ${z.sign} (${CITY.source})`, z.plaque]);
     if (lang !== "de") expect(z.plaque).not.toBe(BLOCKS_COPY.de.place.zone.plaque);
     if (lang !== "en") expect(z.plaque).not.toBe(BLOCKS_COPY.en.place.zone.plaque);
   });
@@ -451,12 +451,12 @@ describe("the place page's zone entry from 2.7.1's ZoneCity texts", () => {
     const z = BLOCKS_COPY.fr.place.zone;
     const doubt = { ...CITY, unconfirmed: "x", unconfirmedNote: "y" };
     const html = zoneOf("fr", blockOfRules(doubt));
-    expect(notes(html)[0]).toBe(`Köln: ${CITY.zone} ${z.plaque} (${CITY.source}; ${z.doubt.replace(/\.$/u, "")})`);
+    expect(notes(html)[0]).toBe(`Köln: ${CITY.zone} ${z.sign} (${CITY.source}; ${z.doubt.replace(/\.$/u, "")})`);
     expect(all(html, 'span[lang="en"]').map((s) => text(s))).toEqual([CITY.zone]);
     // why the data is not given, and a lifted zone: the page's own words say it whole, no English beside them
     const ex = notes(zoneOf("fr", blockOfRules({ ...CITY, plakette: null, covered: false, excluded: true, excludedText: "Closed." })))[0] ?? "";
     expect(ex).toBe(`${fill(z.excluded, { name: "Köln" })} ${fill(z.source, { s: CITY.source })}`);
     const noSource = notes(zoneOf("fr", blockOfRules({ ...CITY, source: null })))[0] ?? "";
-    expect(noSource).toBe(fill(z.green, { name: "Köln" }));
+    expect(noSource).toBe(`${fill(z.named, { name: "Köln" })} ${z.sign}`);
   });
 });

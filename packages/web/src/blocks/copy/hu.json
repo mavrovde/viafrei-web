@@ -471,8 +471,8 @@
     "rules": {
       "head": "Minden autópályán",
       "link": "Minden autópályán: sebesség, mentősáv, segélyhívó számok",
-      "speed": "Az autópályán nincs általános sebességkorlátozás, ahol tábla mást nem mond; az ajánlott sebesség 130 km/h. Aki gyorsabban hajt, baleset esetén részben felelőssé válhat. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Mentősáv: amint a forgalom lelassul egy irányonként legalább kétsávos autópályán vagy országúton, hagyjon szabad sávot a bal szélső sáv és a mellette lévő között — azonnal, nem csak amikor a kék fény megérkezik. (§ 11 Abs. 2 StVO)",
+      "speed": "Utánfutó nélküli személyautókra és motorkerékpárokra az autópályán nincs általános sebességkorlátozás, ahol tábla mást nem mond; az ajánlott sebesség 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Mentősáv: amint egy irányonként legalább kétsávos autópályán vagy országúton a járművek már csak lépésben haladnak vagy állnak, hagyjon szabad sávot a bal szélső sáv és a tőle jobbra lévő között — azonnal, nem csak amikor a kék fény megérkezik. (§ 11 Abs. 2 StVO)",
       "numbers": "A 112 a mentőket és a tűzoltóságot éri el (Európa-szerte), a 110 a rendőrséget — ingyen, bármely hálózatról, egyenlegtől függetlenül. (Notrufverordnung (NotrufV))",
       "reviewed": "Ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács."
     },
@@ -732,7 +732,7 @@
     },
     "ban": {
       "head": "Teherforgalmi tilalom",
-      "scope": "Vasárnap és ünnepnapokon a 7,5 t feletti tehergépjárművek és a pótkocsis tehergépjárművek 00:00 és 22:00 között nem közlekedhetnek. (§ 30 Abs. 3 StVO)",
+      "scope": "Vasárnap és ünnepnapokon 00:00 és 22:00 között a 7,5 t feletti és a pótkocsis tehergépjárművek nem szállíthatnak árut üzletszerűen vagy ellenszolgáltatásért; az ehhez tartozó üres menetek is tilosak. (§ 30 Abs. 3 StVO)",
       "now": "Ma ({why}) a tilalom eddig érvényes: {t}.",
       "nowLands": "Ma ({why}) a tilalom eddig érvényes: {t} – ezen az autópályán csak itt: {lands}.",
       "nextOne": "Következő tilalmi nap: {list}.",
@@ -1292,9 +1292,10 @@
     },
     "zone": {
       "head": "Környezetvédelmi övezet",
-      "green": "{name}: környezetvédelmi övezet — behajtás csak zöld matricával (4. kibocsátási csoport).",
-      "plaque": "Zöld matrica szükséges (4. kibocsátási csoport). A járműnyilvántartó hivatalok, a TÜV/DEKRA/GTÜ/KÜS és az engedéllyel rendelkező műhelyek adják ki a forgalmi engedély (I. rész) bemutatásakor.",
-      "excluded": "{name}: van környezetvédelmi övezet; az adatait nem adhatjuk tovább. Zöld matrica nélkül inkább ne hajtson be.",
+      "named": "{name}: környezetvédelmi övezet.",
+      "sign": "A táblákon a zöld matrica szerepel (4. kibocsátási csoport).",
+      "plaque": "A környezetvédelmi övezetbe általában csak a szélvédőn elhelyezett zöld matricával szabad behajtani. Kivételt képeznek többek között a motorkerékpárok, a megfelelő rendszámú veterán járművek, valamint az E rendszámmal (E-Kennzeichen), E matricával (E-Plakette) vagy más ország által kifejezetten elektromos járművekre kiadott jelöléssel ellátott járművek. A zöld matricát a járműnyilvántartó hivatalok, a TÜV/DEKRA/GTÜ/KÜS és az engedéllyel rendelkező műhelyek adják ki.",
+      "excluded": "{name}: van környezetvédelmi övezet; az adatait nem adhatjuk tovább.",
       "lifted": "{name}: a környezetvédelmi övezetet {d} napján megszüntették; matrica ott már nem kell — a helyszíni táblák döntenek.",
       "reviewed": "Ellenőrizve: {d} · Tájékoztató jellegű, nem jogi tanács.",
       "ask": "Milyen szabályok érvényesek a környezetvédelmi övezetre {place} területén?",

@@ -495,8 +495,8 @@
     "rules": {
       "head": "Na każdej autostradzie",
       "link": "Na każdej autostradzie: prędkość, korytarz życia, numery alarmowe",
-      "speed": "Na autostradach nie ma ogólnego ograniczenia prędkości tam, gdzie znak nie stanowi inaczej; zalecana prędkość to 130 km/h. Kto jedzie szybciej, przy wypadku może ponosić współodpowiedzialność. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Korytarz życia: gdy tylko ruch zwalnia na autostradzie lub drodze poza obszarem zabudowanym z co najmniej dwoma pasami w każdym kierunku, trzeba zostawić wolny przejazd między skrajnie lewym pasem a pasem obok — od razu, a nie dopiero gdy nadjadą sygnały. (§ 11 Abs. 2 StVO)",
+      "speed": "Dla samochodów osobowych i motocykli bez przyczepy nie ma na autostradach ogólnego ograniczenia prędkości tam, gdzie znak nie stanowi inaczej; zalecana prędkość to 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Korytarz życia: gdy tylko pojazdy na autostradzie lub drodze poza obszarem zabudowanym z co najmniej dwoma pasami w każdym kierunku jadą już tylko w tempie pieszego albo stoją, trzeba zostawić wolny przejazd między skrajnie lewym pasem a pasem po jego prawej stronie — od razu, a nie dopiero gdy nadjadą sygnały. (§ 11 Abs. 2 StVO)",
       "numbers": "112 łączy z pogotowiem i strażą pożarną (w całej Europie), 110 z policją — bezpłatnie z każdej sieci, także bez środków na koncie. (Notrufverordnung (NotrufV))",
       "reviewed": "Sprawdzono {d} · Informacja, nie porada prawna."
     },
@@ -780,7 +780,7 @@
     },
     "ban": {
       "head": "Zakaz ruchu ciężarówek",
-      "scope": "W niedziele i święta ciężarówki powyżej 7,5 t oraz ciężarówki z przyczepą nie mogą jeździć od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "W niedziele i święta od 0:00 do 22:00 ciężarówki powyżej 7,5 t oraz ciężarówki z przyczepą nie mogą przewozić towarów zarobkowo ani w ramach działalności gospodarczej; zakazane są też związane z tym przejazdy bez ładunku. (§ 30 Abs. 3 StVO)",
       "now": "Dziś ({why}) zakaz obowiązuje do {t}.",
       "nowLands": "Dziś ({why}) zakaz obowiązuje do {t} – przy tej autostradzie tylko w: {lands}.",
       "nextOne": "Najbliższy dzień zakazu: {list}.",
@@ -1372,9 +1372,10 @@
     },
     "zone": {
       "head": "Strefa ekologiczna",
-      "green": "{name}: strefa ekologiczna — wjazd tylko z zieloną plakietką (grupa emisji 4).",
-      "plaque": "Wymagana jest zielona plakietka (grupa emisji 4). Wydają ją urzędy rejestracji pojazdów, TÜV/DEKRA/GTÜ/KÜS i uprawnione warsztaty po okazaniu dowodu rejestracyjnego (część I).",
-      "excluded": "{name} ma strefę ekologiczną; jej danych nie możemy przekazywać. Bez zielonej plakietki lepiej nie wjeżdżać.",
+      "named": "{name}: strefa ekologiczna.",
+      "sign": "Na znakach podana jest zielona plakietka (grupa emisji 4).",
+      "plaque": "Do strefy ekologicznej wolno z reguły wjechać tylko z zieloną plakietką na przedniej szybie. Wyjątkiem są między innymi motocykle, pojazdy zabytkowe z odpowiednią tablicą rejestracyjną oraz pojazdy z tablicą E (E-Kennzeichen), naklejką E (E-Plakette) lub oznaczeniem, które inne państwo wydaje specjalnie dla pojazdów elektrycznych. Zieloną plakietkę wydają urzędy rejestracji pojazdów, TÜV/DEKRA/GTÜ/KÜS i uprawnione warsztaty.",
+      "excluded": "{name} ma strefę ekologiczną; jej danych nie możemy przekazywać.",
       "lifted": "{name}: strefę ekologiczną zniesiono {d}; plakietka nie jest tam już potrzebna — rozstrzyga oznakowanie na miejscu.",
       "reviewed": "Sprawdzono {d} · Informacja, nie porada prawna.",
       "ask": "Jakie zasady obowiązują w strefie ekologicznej w miejscowości {place}?",

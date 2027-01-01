@@ -471,8 +471,8 @@
     "rules": {
       "head": "On every motorway",
       "link": "On every motorway: speed, rescue lane, emergency numbers",
-      "speed": "On the Autobahn there is no general speed limit where no sign says otherwise; the advisory speed is 130 km/h. Drive faster and you can share liability in a crash. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Rescue lane: as soon as traffic slows on a motorway or rural road with at least two lanes per direction, keep a lane free between the leftmost lane and the one beside it — immediately, not once the blue lights arrive. (§ 11 Abs. 2 StVO)",
+      "speed": "For cars and motorcycles without a trailer there is no general speed limit on the Autobahn where no sign says otherwise; the advisory speed is 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Rescue lane: as soon as vehicles on a motorway or rural road with at least two lanes per direction move only at walking pace or stand still, keep a lane free between the leftmost lane and the one to its right — immediately, not once the blue lights arrive. (§ 11 Abs. 2 StVO)",
       "numbers": "112 reaches ambulance and fire service (Europe-wide), 110 the police — free from any network, credit or not. (Notrufverordnung (NotrufV))",
       "reviewed": "Reviewed {d} · Informational, not legal advice."
     },
@@ -732,7 +732,7 @@
     },
     "ban": {
       "head": "Lorry driving ban",
-      "scope": "On Sundays and public holidays, lorries over 7.5 t and lorries with trailers may not drive between 00:00 and 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "On Sundays and public holidays, lorries over 7.5 t and lorries with trailers may not carry goods commercially or for payment between 00:00 and 22:00; the empty runs that belong to it are banned too. (§ 30 Abs. 3 StVO)",
       "now": "Today ({why}) the ban applies until {t}.",
       "nowLands": "Today ({why}) the ban applies until {t} – along this motorway only in {lands}.",
       "nextOne": "Next ban day: {list}.",
@@ -1292,9 +1292,10 @@
     },
     "zone": {
       "head": "Low-emission zone",
-      "green": "{name}: low-emission zone — entry only with the green plaque (emission group 4).",
-      "plaque": "Required: the green plaque (emission group 4). You can buy it at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages on presentation of the vehicle registration document (part I).",
-      "excluded": "{name} has a low-emission zone; we may not pass its data on. Without a green plaque, better not drive in.",
+      "named": "{name}: low-emission zone.",
+      "sign": "Its signs show the green plaque (emission group 4).",
+      "plaque": "As a rule you may only drive into the low-emission zone with the green plaque on the windscreen. Exempt are, among others, motorcycles, vintage cars with the matching plates and vehicles with an E plate (E-Kennzeichen), an E sticker (E-Plakette) or a marking that another country issues specifically for electric vehicles. You get the green plaque at vehicle registration offices, TÜV/DEKRA/GTÜ/KÜS and approved garages.",
+      "excluded": "{name} has a low-emission zone; we may not pass its data on.",
       "lifted": "{name}: the low-emission zone was lifted on {d}; no plaque is needed there any more — the signs on the spot still decide.",
       "reviewed": "Reviewed {d} · Informational, not legal advice.",
       "ask": "Which rules apply to the low-emission zone in {place}?",

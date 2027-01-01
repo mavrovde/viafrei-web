@@ -3,7 +3,7 @@ import { all, text } from "@viafrei/design/testing";
 import { describe, expect, it } from "vitest";
 import { BLOCKS_COPY } from "../src/blocks/copy.js";
 import { namedPointOf, quietHtml, zoneDistance, zoneHtml } from "../src/blocks/place-cards.js";
-import type { Lang } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS } from "../src/site/pages.js";
 import { answer, credit, each, hours, NOON, words } from "./fixtures/motorway-decisions.js";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -52,11 +52,14 @@ describe("the published boundary's sentence", () => {
     ["a name without the word", { name: "Ruhrgebiet" }, "Umweltzone Ruhrgebiet"],
     ["a name with it", { name: "Regionale Umweltzone Ruhr" }, "Regionale Umweltzone Ruhr"],
     ["no name at all", {}, "Umweltzone"],
+    ["the API's own label before all else", { label: "Umweltzone Ruhrgebiet", name: "DE_NW_23", city: "Köln", sourceFamily: "uba_umweltzonen" }, "Umweltzone Ruhrgebiet"],
   ])("the zone's name: %s", (_, row, name) => {
     expect(said(verdict(INSIDE, [{ key: "other", name: "Umweltzone Ulm", city: "Ulm" }, null, { ...row, key: "k" }]))).toEqual([`Der gewählte Punkt liegt in der ${name}.`]);
   });
   it("a released area whose row has no name goes by the verdict's; without one it is not spoken of", () => {
     const area = (o: Row): string[] => said(verdict({ kind: "transfer", transfer: "k", ...o }, [{ key: "k", city: "Kassel" }]));
+    const labelled = said(verdict({ kind: "transfer", transfer: "k" }, [{ key: "k", label: "Großmarkt", name: "transfer-7", city: "Kassel" }]));
+    expect(labelled).toEqual(["Der gewählte Punkt liegt in der freigegebenen Fläche „Großmarkt“ am Rand der Umweltzone."]);
     expect([area({ releasedAreaName: "Hafen" }), area({})]).toEqual([["Der gewählte Punkt liegt in der freigegebenen Fläche „Hafen“ am Rand der Umweltzone."], []]);
   });
 
@@ -65,7 +68,7 @@ describe("the published boundary's sentence", () => {
     const [alone] = said(verdict({ ...INSIDE, plaque }));
     expect(alone).toMatch(/^Der gewählte Punkt liegt in der Umweltzone Kassel\. Praktisch alle .* grüne Plakette/u);
     const [beside, entry] = said(verdict({ ...INSIDE, plaque }, [ZONE], { zoneCity: { name: "Kassel", covered: true, plakette: "green" } }));
-    expect([beside, entry]).toEqual([IN, "Kassel: Umweltzone — Einfahrt nur mit der grünen Plakette (Schadstoffgruppe 4)."]);
+    expect([beside, entry]).toEqual([IN, "Kassel: Umweltzone. Auf den Schildern steht die grüne Plakette (Schadstoffgruppe 4)."]);
     expect(said(verdict({ ...INSIDE, plaque: { ...plaque, from: "zone" } }))).toEqual([IN]);
   });
 
@@ -83,8 +86,9 @@ describe("how far a zone's boundary is", () => {
 describe("the curated entry's sentence", () => {
   const CITY = { name: "Kassel", covered: true, plakette: "green" };
   const entry = (city: Row | null, v: Row | null = null, lang: Lang = "de"): string => said({ zoneCity: city, zoneVerdict: v }, { lang, town: "X" })[0] ?? "";
-  const GREEN = "Kassel: Umweltzone — Einfahrt nur mit der grünen Plakette (Schadstoffgruppe 4).";
-  const EXCLUDED = "Kassel hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben. Ohne grüne Plakette besser nicht hineinfahren.";
+  const SIGN = "Auf den Schildern steht die grüne Plakette (Schadstoffgruppe 4).";
+  const GREEN = `Kassel: Umweltzone. ${SIGN}`;
+  const EXCLUDED = "Kassel hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben.";
   const LIFTED = "Kassel: Die Umweltzone wurde am 1. März 2025 aufgehoben; eine Plakette ist dort nicht mehr nötig — maßgeblich bleibt die Beschilderung vor Ort.";
   const DOUBT = " Nicht jede Einzelheit ist bestätigt — bitte an der Quelle nachlesen.";
   it.each<[string, Row | null, Row | null, string]>([
@@ -111,11 +115,10 @@ describe("the curated entry's sentence", () => {
     ["a plaque from elsewhere", null, { ...curated, from: "zone" }, ""],
   ])("%s", (_, city, plaque, sentence) => expect(entry(city, { kind: "unknown", plaque })).toBe(sentence));
 
-  const RULE = "Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I.";
   const WHOLE = { ...CITY, zone: "Das Gebiet im Ring.", source: "Stadt Kassel" };
   it.each<[string, Row, string]>([
-    ["what it covers, what it takes, its source", WHOLE, `Kassel: Das Gebiet im Ring. ${RULE} (Stadt Kassel)`],
-    ["its doubt in the answer's words", { ...WHOLE, unconfirmedNote: "offen: der Tunnel" }, `Kassel: Das Gebiet im Ring. ${RULE} (Stadt Kassel; offen: der Tunnel)`],
+    ["what it covers, which plaque its signs show, its source", WHOLE, `Kassel: Das Gebiet im Ring. ${SIGN} (Stadt Kassel)`],
+    ["its doubt in the answer's words", { ...WHOLE, unconfirmedNote: "offen: der Tunnel" }, `Kassel: Das Gebiet im Ring. ${SIGN} (Stadt Kassel; offen: der Tunnel)`],
     ["why its data is not passed on, in place of the plaque", { ...WHOLE, excluded: true, excludedText: "Nicht frei." }, "Kassel: Das Gebiet im Ring. Nicht frei. (Stadt Kassel)"],
     ["the same without a plaque", { ...WHOLE, plakette: null, excludedText: "Nicht frei." }, "Kassel: Das Gebiet im Ring. Nicht frei. (Stadt Kassel)"],
     ["a zone without a plaque: what it covers alone", { ...WHOLE, plakette: null }, "Kassel: Das Gebiet im Ring. (Stadt Kassel)"],
@@ -137,6 +140,56 @@ describe("the curated entry's sentence", () => {
     const en = block({ zoneCity: { ...WHOLE, zone: "The area inside the ring.", unconfirmedNote: "open: the tunnel" } }, { lang: "en" });
     expect(words(en)).toContain("(Stadt Kassel; open: the tunnel)");
     expect(all(en, 'span[lang="en"]')).toEqual([]);
+  });
+});
+
+describe("who may drive in", () => {
+  const ENTRY = { id: "lez.zones_exist", text: "Viele Städte haben eine Umweltzone; ausgenommen sind Fahrzeuge mit E-Kennzeichen.", legalBasis: "35. BImSchV, § 2 und Anhang 3", reviewedOn: "2027-01-01", unconfirmed: null };
+  const FOREIGN = { ...ENTRY, id: "lez.foreign_stickers", text: "Crit'Air ersetzt die Plakette nicht.", legalBasis: null };
+  const BUY = { ...ENTRY, id: "lez.where_to_buy", text: "Die Plakette gibt es bei Zulassungsstellen.", legalBasis: "§ 3 35. BImSchV" };
+  const OTHER = { ...ENTRY, id: "lez.price", text: "5 €." };
+  const CITY = { name: "Kassel", covered: true, plakette: "green" };
+  /** The sentences after the entry's. */
+  const rules = (list: unknown, { lang = "de", more = {} }: { readonly lang?: Lang; readonly more?: Row } = {}): string[] => said({ zoneCity: CITY, rules: list, ...more }, { lang }).slice(1);
+  const own = (lang: Lang): string[] => [BLOCKS_COPY[lang].place.zone.plaque];
+
+  it("the API's rules in their order here, each with its provision, whatever else the topic holds", () => {
+    expect(rules([BUY, OTHER, FOREIGN, ENTRY])).toEqual([`${ENTRY.text} (35. BImSchV, § 2 und Anhang 3)`, FOREIGN.text, `${BUY.text} (§ 3 35. BImSchV)`]);
+    expect(rules([{ ...ENTRY, unconfirmed: "seit wann" }])).toEqual([`${ENTRY.text} (35. BImSchV, § 2 und Anhang 3) Nicht jede Einzelheit ist bestätigt — bitte an der Quelle nachlesen.`]);
+  });
+  it.each<[string, unknown]>([
+    ["no rules in the answer", undefined],
+    ["a rule last read before electric vehicles were exempt", [{ ...ENTRY, reviewedOn: "2026-09-30" }, BUY]],
+    ["a rule that does not say when it was read", [{ ...ENTRY, reviewedOn: null }]],
+    ["a rule without its text", [{ ...ENTRY, text: " " }]],
+    ["the other rules alone, which say nothing of who is exempt", [FOREIGN, BUY]],
+  ])("the site's one sentence for %s", (_, list) => expect(rules(list)).toEqual(own("de")));
+  it("a rule read on the day of the exemption counts; an older one beside it is left out", () => {
+    expect(rules([{ ...ENTRY, reviewedOn: "2026-10-01", legalBasis: null }, { ...FOREIGN, reviewedOn: "2026-09-19" }])).toEqual([ENTRY.text]);
+  });
+
+  const told = (x: Row, text: string, state = "done"): Row => ({ ...x, textTranslation: { state, language: "ru", text: state === "done" ? text : null, machine: false } });
+  it("in another language its translation; without one the site's sentence, never the English one", () => {
+    expect(rules([told(ENTRY, "Исключения есть."), BUY], { lang: "ru" })).toEqual(["Исключения есть. (35. BImSchV, § 2 und Anhang 3)"]);
+    expect(rules([told(ENTRY, "", "none")], { lang: "ru" })).toEqual(own("ru"));
+    expect(rules([ENTRY], { lang: "fr" })).toEqual(own("fr"));
+    expect(rules([ENTRY], { lang: "en" })[0]).toContain(ENTRY.text);
+  });
+
+  it("said of a zone in force alone: a green one, one whose data may not be passed on, one only its boundary speaks for", () => {
+    const at = (city: Row | null, v: Row): string[] => said({ zoneCity: city, ...verdict(v), rules: [ENTRY] }).filter((x) => x.startsWith(ENTRY.text));
+    const plaque = { from: "national_fact", plakette: "green" };
+    expect([at(CITY, { kind: "unknown" }), at({ name: "Kassel", excluded: true }, { kind: "unknown" }), at(null, { ...INSIDE, plaque })].map((x) => x.length)).toEqual([1, 1, 1]);
+    const lifted = { liftedOn: "2025-03-01" };
+    expect([at(CITY, { kind: "unknown", ...lifted }), at({ name: "Kassel", excluded: true }, lifted), at({ ...CITY, plakette: null, zone: "Das Gebiet.", source: "Stadt" }, INSIDE), at(null, INSIDE), at(null, { ...INSIDE, zone: "x", plaque })].flat()).toEqual([]);
+  });
+
+  it.each(LIVE_LANGS)("%s: the site's own words say what the zone's signs show, and that there are exemptions", (lang) => {
+    const z = BLOCKS_COPY[lang].place.zone;
+    for (const word of ["E-Kennzeichen", "E-Plakette"]) expect(z.plaque).toContain(word);
+    expect(z.sign).toContain("4");
+    for (const s of [z.named, z.sign, z.excluded]) expect(s).not.toBe(z.plaque);
+    expect(z.named).toContain("{name}");
   });
 });
 
