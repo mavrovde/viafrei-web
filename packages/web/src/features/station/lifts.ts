@@ -8,7 +8,7 @@ import { int, isObj } from "../../shared/json.js";
 import { foreignHtml, foreignNotes } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
 import { askedFoot, card, footOf, germanCard, headSign, leadP } from "./card-parts.js";
-import { liftListsOf, type LiftRow, liftRowOf, type LiftWords, translatedTexts } from "./lift-view.js";
+import { liftListsOf, type LiftRow, liftRowsOf, type LiftWords, translatedTexts } from "./lift-view.js";
 import { moreFold } from "../../shared/folds.js";
 
 /** The lifts read's counts: out of service, and all; null when it failed. */
@@ -46,7 +46,7 @@ export function liftsCard(lang: Lang, r: BlockRead | null, slug: string | null, 
   const answered = r.data["facilities"].filter(isObj);
   if (answered.length === 0) return card(lang, "lifts", l.liftsTitle, leadP(l.liftsNone) + staleHtml(lang, r, now), askedFoot(lang, r), false, headSign(lang, r, now));
   const counts = liftCountsOf(r) ?? { out: 0, units: 0 };
-  const { open, working, out } = liftListsOf(answered.map((x) => liftRowOf(lang, x)));
+  const { open, working, out } = liftListsOf(liftRowsOf(lang, answered));
   const list = '<ul class="stpage__list stlive__lifts">';
   const items = (xs: readonly LiftRow[]): readonly string[] => xs.map((x) => liftHtml(lang, x));
   const openHtml = open.length === 0 ? "" : pagedRows(lang, items(open), list, Math.max(PAGE_ROWS, out), "station-lifts-rest", PHONE_ROWS < 1 ? 0 : Math.max(PHONE_ROWS, out));

@@ -91,6 +91,9 @@ describe("a stop's Ausstattung disclosure (#1147)", () => {
     const out = { ...unit("equipment:1", "elevator", "inactive", "db_fasta", "Aufzug 04 zu Gleis 2"), equipmentNo: "77" };
     const named = (u: Record<string, unknown>): string => text(first(stopSurveyHtml("de", null, { facilities: [u] }), ".pcard__fac")!);
     expect([named({ ...out, place: "zu Gleis 2" }), named(out), named({ ...out, place: null }), named({ ...out, place: null, equipmentNo: null }), named({ ...out, nameShared: true })]).toEqual(["zu Gleis 2", "Aufzug 04 zu Gleis 2", "77", "equipment:1", "77"].map((x) => `außer Betrieb: ${x}`));
+    // two that would read alike are told by their whole positions, whatever their kinds: the line says none
+    const pair = ["Aufzug 1", "Fahrtreppe 2"].map((n, i) => ({ ...out, id: n, kind: ["elevator", "escalator"][i], position: `${n} zu Bahnsteig 1/2`, place: "zu Bahnsteig 1/2" }));
+    expect(text(first(stopSurveyHtml("de", null, { facilities: pair }), ".pcard__fac")!)).toBe("außer Betrieb: Aufzug 1 zu Bahnsteig 1/2, Fahrtreppe 2 zu Bahnsteig 1/2");
   });
   it("in every language its words; with every unit working the summary is the bare word; no units and no survey, nothing", () => {
     expect(text(first(stopSurveyHtml("en", null, fac), "summary")!)).toBe("Facilities · Lifts: 1 out of service");

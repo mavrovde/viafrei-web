@@ -30,7 +30,9 @@ const CITY = "koeln";
 const KVB_LIFT = { id: "kvb:011-51", sourceFamily: "kvb_aufzugsstoerung", equipmentNo: null, label: "011-51", descriptionShown: false, position: "SYNTHETIC: KVB's own words of a lift" };
 const SHARED_LIFT = { id: "db:77", sourceFamily: "db_fasta", equipmentNo: "4711", nameShared: true, position: "SYNTHETIC: a name two units have" };
 /** The words planted for a text, as a page prints them: escaped. */
-const plantedFor = (field: string, original: string): string => `EN ${field} &lt;${String(original.length)}&gt;`;
+/** A number of a text, another for every text: two names must not read the same. */
+const signOf = (t: string): string => String([...t].reduce((n, c) => (n * 31 + (c.codePointAt(0) ?? 0)) % 1_000_003, 7));
+const plantedFor = (field: string, original: string): string => `EN ${field} &lt;${signOf(original)}&gt;`;
 const strings = (v: unknown): string => (typeof v === "string" ? v : typeof v === "object" && v !== null ? Object.values(v).map(strings).join("\n") : "");
 
 let api: Awaited<ReturnType<typeof startApiStandIn>>;
@@ -51,7 +53,7 @@ function planted(state: "done" | "pending" | "none"): { readonly cache: ReturnTy
     const o = v as Obj;
     const inner = Object.values(o);
     for (const f of Array.isArray(v) ? [] : FIELDS) {
-      if (typeof o[f] === "string") o[`${f}Translation`] = { language: lang, machine: f !== "reservedWhen", state, text: state === "done" ? `${lang.toUpperCase()} ${f} <${String((o[f] as string).length)}>` : null };
+      if (typeof o[f] === "string") o[`${f}Translation`] = { language: lang, machine: f !== "reservedWhen", state, text: state === "done" ? `${lang.toUpperCase()} ${f} <${signOf(o[f] as string)}>` : null };
     }
     inner.forEach((x) => plant(x, lang));
   };
