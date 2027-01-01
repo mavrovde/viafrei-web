@@ -23,9 +23,28 @@ describe("the lifts", () => {
     expect(liftRowOf("en", { ...lift, position: null, equipmentNo: null }).place).toBeNull();
   });
 
-  it("a unit of KVB is never placed by KVB's own words, in no language", () => {
-    const kvb = { ...lift, id: "kvb:011-51", sourceFamily: "kvb_aufzugsstoerung", position: "Am Brunnen", positionTranslation: translated("At the fountain") };
-    for (const lang of ["de", "en"] as const) expect(liftRowOf(lang, kvb).place).toMatchObject({ text: expect.stringContaining("011-51") as string });
+  it("a unit whose source asks that its description is not shown is told by its label, in no language by its words or its tracks", () => {
+    const hidden = { ...lift, descriptionShown: false, label: "011-51", positionTranslation: translated("to track 4/5"), place: "zu Gleis 4/5", placeTranslation: translated("to track 4/5") };
+    expect(liftRowOf("de", hidden).place).toEqual({ text: "Anlage Nr. 011-51" });
+    expect(liftRowOf("en", hidden).place).toEqual({ text: "unit no. 011-51" });
+    expect(liftRowOf("de", { ...hidden, label: null }).place).toEqual({ text: "Anlage Nr. 77" });
+    expect(liftRowOf("de", { ...hidden, label: null, equipmentNo: null }).place).toBeNull();
+    // the source is not named anywhere: one that says nothing of its descriptions shows them
+    expect(liftRowOf("de", { ...lift, sourceFamily: "kvb_aufzugsstoerung", descriptionShown: true, label: null }).place).toEqual({ text: "zu Gleis 4/5" });
+  });
+
+  it("a unit is told by its place without its kind and number, where the answer states it; the older one by its whole position", () => {
+    const told = { ...lift, position: "Aufzug 04 zu Gleis 2", positionTranslation: translated("Lift 04 to track 2"), place: "zu Gleis 2", placeTranslation: translated("to track 2") };
+    expect(liftRowOf("de", told).place).toEqual({ text: "zu Gleis 2" });
+    expect(liftRowOf("en", told).place).toMatchObject({ foreign: { original: "zu Gleis 2", translation: { text: "to track 2" } } });
+    expect(liftRowOf("de", { ...lift, position: "Aufzug 04 zu Gleis 2" }).place).toEqual({ text: "Aufzug 04 zu Gleis 2" });
+    // a position that says nothing beside the kind and the number: the number is the name
+    expect(liftRowOf("de", { ...told, position: "Aufzug 04", place: null }).place).toEqual({ text: "Anlage Nr. 77" });
+  });
+
+  it("a place two units have names neither, unless there is no number to tell them by", () => {
+    expect(liftRowOf("de", { ...lift, nameShared: true }).place).toEqual({ text: "Anlage Nr. 77" });
+    expect(liftRowOf("de", { ...lift, nameShared: true, equipmentNo: null }).place).toEqual({ text: "zu Gleis 4/5" });
   });
 
   it("a unit of an unknown state stands open and is not counted out; a reason stands only beside one out of service", () => {

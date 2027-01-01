@@ -69,7 +69,7 @@ const READERS: Readonly<Record<string, { readonly of: readonly string[]; readonl
 /** The members only the coming contract states. The line goes with the release that is pinned. */
 const COMING: readonly string[] = [
   "accepted", "address", "addressText", "alwaysOpen", "capacityDisabled", "capacityTotal", "centimetres", "charged", "condition", "cuisine", "exceptions", "facility", "factsReadAt", "factsStatedOn", "factsUpdatedAt", "fee", "forVehicles", "from", "hours", "maxHeight", "maxStay", "meetingPoint",
-  "minutes", "mobilityService", "moreFacts", "nearStreet", "note", "onSite", "open", "openUntil", "openingHours", "opensAt", "payment", "phone", "present", "publicHolidays", "refused", "ruleStatedBy", "service", "servicePhone", "side", "staff", "text", "times", "to", "unlimited", "website", "weekdays", "wheelchair", "whoMayPark",
+  "minutes", "mobilityService", "moreFacts", "nearStreet", "note", "onSite", "open", "openUntil", "openingHours", "opensAt", "payment", "phone", "place", "placeTranslation", "present", "publicHolidays", "refused", "ruleStatedBy", "service", "servicePhone", "side", "staff", "text", "times", "to", "unlimited", "website", "weekdays", "wheelchair", "whoMayPark",
 ];
 
 const SRC = new URL("../src/features/", import.meta.url);

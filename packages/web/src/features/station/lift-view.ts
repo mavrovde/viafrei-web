@@ -1,7 +1,6 @@
 /** What the card of the lifts says, as data: each unit's place, state and reason, and which units stand open. */
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { showsOriginal } from "../../i18n/original.js";
-import { isKvbUnit, kvbUnitLabel } from "../../lib/kvb-units.js";
 import { str } from "../../shared/json.js";
 import { type ForeignText, foreignWords, translationOf } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
@@ -24,24 +23,31 @@ function foreignOf(lang: Lang, original: string, translation: unknown): LiftWord
   return foreignWords(lang, foreign) === null ? null : { foreign };
 }
 
+/** What a unit is told by: where it is in its publisher's words with the answer's translation of them, and its number. */
+type UnitName = { readonly place: string | null; readonly translation: unknown; readonly number: string | null };
+
 /**
- * Where a unit is: the publisher's German words on the German page (never KVB's: its tracks, else its number); on every
- * other page the translation of those words, else its tracks (or its number). #1147b, #487: a Köln Stadtbahn unit is
- * said by its Kennung (stop area and unit, "011-51"), never by KVB's own description (its marks condition: the publisher
- * is named by its credit line alone).
+ * A lift or an escalator (`StationFacility`), named from its own row alone. A source whose terms ask that its description
+ * is not shown (`descriptionShown` false) is told by its label. Every other unit is told by where it is: `place`, which
+ * leaves out the unit's kind and number, or the whole `position` of an answer without it (viafrei-api before 2.42). A
+ * place another unit of the station has too tells no unit from the other: the number does.
  */
+export function unitNameOf(x: Row): UnitName {
+  const equipment = str(x["equipmentNo"]);
+  if (x["descriptionShown"] === false) return { place: null, translation: null, number: str(x["label"]) ?? equipment };
+  const [place, translation] = "place" in x ? [str(x["place"]), x["placeTranslation"]] : [str(x["position"]), x["positionTranslation"]];
+  return { place: x["nameShared"] === true && equipment !== null ? null : place, translation, number: equipment };
+}
+
+/** Where a unit is: its publisher's words on the German page, their translation on every other, or else its tracks; its number where it has no such words. */
 function liftPlaceOf(lang: Lang, x: Row): LiftWords | null {
   const l = BLOCKS_COPY[lang].station.live;
-  const kvb = isKvbUnit(str(x["sourceFamily"]));
-  const position = str(x["position"]);
-  const no = kvb ? (kvbUnitLabel(str(x["id"]) ?? "", position) ?? str(x["equipmentNo"])) : str(x["equipmentNo"]);
-  const number = no === null ? null : fill(l.liftNumber, { n: no });
-  // a position another unit of the station has too tells no unit from the other
-  const own = x["nameShared"] === true ? null : position;
-  const words = (text: string | null): LiftWords | null => (text === null ? null : { text });
-  if (showsOriginal(lang) && !kvb) return words(own ?? number ?? position);
-  const tracks = own === null ? [] : liftTracks(own);
-  return (kvb || own === null ? null : foreignOf(lang, own, x["positionTranslation"])) ?? words(tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : number);
+  const { place, translation, number } = unitNameOf(x);
+  const numbered = number === null ? null : { text: fill(l.liftNumber, { n: number }) };
+  if (place === null) return numbered;
+  if (showsOriginal(lang)) return { text: place };
+  const tracks = liftTracks(place);
+  return foreignOf(lang, place, translation) ?? (tracks.length > 0 ? { text: fill(l.liftPlatform, { p: tracks.join("/") }) } : numbered);
 }
 
 /** One unit of the answer; its reason only while it is out of service. */

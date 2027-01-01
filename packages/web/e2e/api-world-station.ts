@@ -269,9 +269,9 @@ function platformsSection(r: StationRecord, at: string): Record<string, unknown>
 /** The station's own service alert at Köln Hbf (`KOELN_HBF_ALERT`, #988): the S11's works, in force for three days. */
 const KOELN_HBF_ALERT = { header: "S11: Bauarbeiten zwischen Köln Hbf und Köln-Dellbrück, Ersatzverkehr mit Bussen.", lines: ["S11"], atStation: true, until: iso(inMin(3 * 1440)) };
 
-type Unit = { readonly id: string; readonly kind: string; readonly position: string; readonly state: string; readonly sourceFamily: string; readonly equipmentNo: string | null; readonly stateExplanation: null; readonly nameShared: boolean };
-const fastaUnit = (u: (typeof KOELN_LIFTS)[number]): Unit => ({ id: `equipment:${u.equipment_no}`, kind: u.kind, position: u.description, state: u.state, sourceFamily: "db_fasta", equipmentNo: u.equipment_no, stateExplanation: null, nameShared: false });
-const kvbUnit = (u: (typeof NEUMARKT_KVB)[number]): Unit => ({ id: `equipment:${u.equipment_id}`, kind: u.kind, position: u.description, state: u.state, sourceFamily: u.family, equipmentNo: null, stateExplanation: null, nameShared: false });
+type Unit = { readonly id: string; readonly kind: string; readonly position: string; readonly state: string; readonly sourceFamily: string; readonly equipmentNo: string | null; readonly stateExplanation: null; readonly nameShared: boolean; readonly label: string | null; readonly descriptionShown: boolean };
+const fastaUnit = (u: (typeof KOELN_LIFTS)[number]): Unit => ({ id: `equipment:${u.equipment_no}`, kind: u.kind, position: u.description, state: u.state, sourceFamily: "db_fasta", equipmentNo: u.equipment_no, stateExplanation: null, nameShared: false, label: null, descriptionShown: true });
+const kvbUnit = (u: (typeof NEUMARKT_KVB)[number]): Unit => ({ id: `equipment:${u.equipment_id}`, kind: u.kind, position: u.description, state: u.state, sourceFamily: u.family, equipmentNo: null, stateExplanation: null, nameShared: false, label: u.equipment_id.replace("kvb:", ""), descriptionShown: false });
 
 /** GET /v1/stations/{stationId}/facilities: the record's units and their counts; null for no record. */
 export function stationFacilities(id: string, q: URLSearchParams): Record<string, unknown> | null {

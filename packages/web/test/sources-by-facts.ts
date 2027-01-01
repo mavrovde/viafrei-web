@@ -57,7 +57,6 @@ const KNOWN: Readonly<Record<string, { readonly pages: readonly string[]; readon
   bnetza_lsr: { pages: ["big city", "city", "city state", "motorway with cameras", "motorway", "station"], why: "the official charging register: its label is said of it alone until ChargingSite.fromRegister" },
   osm: { pages: ["big city", "city", "city state", "motorway with cameras", "motorway", "station"], why: "the map licence's own blocks and offer of the derived database" },
   delfi_static: { pages: ["big city", "station"], why: "the national timetable, the base of the departure board" },
-  kvb_aufzugsstoerung: { pages: ["big city", "station"], why: "one operator's own label of its units until StationFacility.label" },
   vbb_haltestellenzugaenge: { pages: ["big city", "station"], why: "a survey with a short name of its own; another is named by its credit line" },
   autobahn: { pages: ["city state", "Land", "motorways top"], why: "the national sweep: its card, lamp and top rows until RoadSituation.scope and lampFamilies; the longest delay, which it alone states today: another source that starts to state delays would be credited to the Autobahn GmbH, until the API names the source of the figure" },
   bast_lcl: { pages: ["motorway with cameras", "motorway", "station"], why: "the junction register, base of the road's line" },

@@ -10,7 +10,6 @@ import { departureOf } from "../src/features/station/departures.js";
 import { lineBadge, lineColourOf } from "../src/features/station/line-badge.js";
 import { equipmentHtml, stopEquipment } from "../src/features/place/stop-survey.js";
 import { foldRoadSites, ROAD_SITE_FOLD_M, roadSiteKey, siteSituation } from "../src/lib/road-sites.js";
-import { isKvbUnit, kvbUnitLabel } from "../src/lib/kvb-units.js";
 import type { Lang } from "../src/site/pages.js";
 
 const stopSurveyHtml = (lang: Lang, survey: unknown, facilities: unknown = null): string => equipmentHtml(lang, stopEquipment(lang, survey, facilities, []));
@@ -48,17 +47,6 @@ describe("road sites (0.11.7's foldRoadSites)", () => {
   });
 });
 
-describe("a KVB unit's Kennung (0.11.7's kvbUnitLabel)", () => {
-  it("from the unit's id, else the number its description starts with, never the description", () => {
-    expect(isKvbUnit("kvb_aufzugsstoerung")).toBe(true);
-    expect(isKvbUnit("db_fasta")).toBe(false);
-    expect(kvbUnitLabel("equipment:kvb:011-51", "Fahrtreppe Neumarkt Ausgang Schildergasse")).toBe("011-51");
-    expect(kvbUnitLabel("equipment:9", "Fahrtreppe 51 - Ausgang")).toBe("51");
-    expect(kvbUnitLabel("equipment:9", "Aufzug Neumarkt Zwischenebene")).toBeNull();
-    expect(kvbUnitLabel("equipment:9", null)).toBeNull();
-  });
-});
-
 describe("a departure's own line colour (0.11.7's lineColourOf)", () => {
   it("BVG's U7 blue fills the badge with white text; a colour no ink reaches 4.5:1 on, or none, keeps the mode's token", () => {
     expect(lineColourOf("0065AE")).toEqual({ bg: "#0065ae", ink: "light" });
@@ -90,14 +78,19 @@ describe("a departure's own line colour (0.11.7's lineColourOf)", () => {
 });
 
 describe("a stop's Ausstattung disclosure (#1147)", () => {
-  const unit = (id: string, kind: string, state: string, family: string, position: string | null): Record<string, unknown> => ({ id, kind, state, sourceFamily: family, position, equipmentNo: null });
-  const fac = { facilities: [unit("equipment:kvb:009-01", "elevator", "inactive", "kvb_aufzugsstoerung", "Aufzug Dom/Hbf Bahnsteig"), unit("equipment:kvb:009-51", "escalator", "active", "kvb_fahrtreppenstoerung", "Fahrtreppe Dom/Hbf")] };
-  it("its summary names what is out of service per kind; the line names the unit by its Kennung, never KVB's description", () => {
+  const unit = (id: string, kind: string, state: string, family: string, position: string | null, label: string | null = null): Record<string, unknown> => ({ id, kind, state, sourceFamily: family, position, equipmentNo: null, label, descriptionShown: label === null });
+  const fac = { facilities: [unit("equipment:kvb:009-01", "elevator", "inactive", "kvb_aufzugsstoerung", "Aufzug Dom/Hbf Bahnsteig", "009-01"), unit("equipment:kvb:009-51", "escalator", "active", "kvb_fahrtreppenstoerung", "Fahrtreppe Dom/Hbf", "009-51")] };
+  it("its summary names what is out of service per kind; the line names a unit by its label where its source asks that its description is not shown", () => {
     const html = stopSurveyHtml("de", null, fac);
     expect(text(first(html, "summary")!)).toBe("Ausstattung · Aufzüge: 1 außer Betrieb");
     expect(text(first(html, ".pcard__fac")!)).toBe("außer Betrieb: 009-01");
     expect(html).not.toContain("Bahnsteig");
     expect(first(html, "details")?.attrs["open"]).toBeUndefined();
+  });
+  it("a unit out of service by its place, else its whole position, else its number, else its id", () => {
+    const out = { ...unit("equipment:1", "elevator", "inactive", "db_fasta", "Aufzug 04 zu Gleis 2"), equipmentNo: "77" };
+    const named = (u: Record<string, unknown>): string => text(first(stopSurveyHtml("de", null, { facilities: [u] }), ".pcard__fac")!);
+    expect([named({ ...out, place: "zu Gleis 2" }), named(out), named({ ...out, place: null }), named({ ...out, place: null, equipmentNo: null }), named({ ...out, nameShared: true })]).toEqual(["zu Gleis 2", "Aufzug 04 zu Gleis 2", "77", "equipment:1", "77"].map((x) => `außer Betrieb: ${x}`));
   });
   it("in every language its words; with every unit working the summary is the bare word; no units and no survey, nothing", () => {
     expect(text(first(stopSurveyHtml("en", null, fac), "summary")!)).toBe("Facilities · Lifts: 1 out of service");
