@@ -134,6 +134,8 @@ describe("the choice before a release", () => {
     const c = pick(`${SRC}layouts/Base.astro`, `${SRC}layouts/NewsPage.astro`);
     expect(c).toMatchObject({ pages: ["news"], small: true });
     for (const t of table.small) expect(c.tests).toContain(t);
+    // what stands on every page (addresses, links of the languages, credits) is read on every page by `site`, and its words by `language`
+    for (const f of ["layouts/Base.astro", "shared/credit-lines.ts", "site/source-list.ts"]) expect(pick(SRC + f).tests, f).toEqual(expect.arrayContaining(["language", "site"]));
     expect(pictureArgs(c)).toBe("--small --pages=news");
   });
 
@@ -166,9 +168,9 @@ describe("the choice before a release", () => {
     for (const [f, kinds] of Object.entries(table.tests)) if (kinds !== "site" && kinds.includes("motorway")) expect(c.tests, f).toContain(f);
   });
 
-  it("the machines: every chosen file on one of them, none much over its time, the small set on three at most", () => {
+  it("the machines: every chosen file on one of them, none much over its time, the small set on four at most", () => {
     const small = machines(pick(`${SRC}layouts/Base.astro`), table, cost);
-    expect(small.length).toBeLessThanOrEqual(3);
+    expect(small.length).toBeLessThanOrEqual(4);
     for (const c of [pick(`${SRC}layouts/Base.astro`), pick(`${SRC}layouts/MotorwayPage.astro`), pick(`${SRC}layouts/AboutPage.astro`)]) {
       const plan = machines(c, table, cost).map((m) => m.files.split(" "));
       expect(plan.flat().sort()).toEqual(c.tests.map((t) => `packages/web/e2e/${t}.e2e.ts`).sort());

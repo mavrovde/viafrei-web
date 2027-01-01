@@ -17,8 +17,8 @@ describe("a credit line with the year its answer was read in", () => {
       vi.useFakeTimers({ now: new Date(now) });
       expect(on(LINE.replace("{Jahr}", "2026"))).toEqual([]);
       expect(on(LINE.replace("{Jahr}", now.slice(0, 4)))).toEqual([]);
-      // no year to come, no token, no word beside it
-      expect(on(LINE.replace("{Jahr}", "2029"))).toEqual(GERMAN);
+      // no year to come, none before the first recording, no token, no word beside it
+      for (const no of ["2029", "2025"]) expect(on(LINE.replace("{Jahr}", no)), no).toEqual(GERMAN);
       expect(on(LINE)).toEqual(GERMAN);
       expect(on(`${LINE.replace("{Jahr}", "2026")} Vollsperrung`)).toEqual(GERMAN);
     });

@@ -61,6 +61,6 @@ describe("the year of retrieval on the site (#804)", () => {
     // a tile whose answer was read in the old year keeps that year, and so does its line here; a year to come is none
     const old = tileHtml.replace("2027", "2026");
     expect(shownCredits(Object.values(register.sources), old, now).map((l) => l.attribution)).toEqual([truck.attribution.replace(RETRIEVAL_YEAR, "2026")]);
-    expect(shownCredits(Object.values(register.sources), tileHtml.replace("2027", "2028"), now)).toEqual([]);
+    for (const no of ["2028", "2025"]) expect(shownCredits(Object.values(register.sources), tileHtml.replace("2027", no), now), no).toEqual([]);
   });
 });

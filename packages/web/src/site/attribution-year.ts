@@ -22,11 +22,11 @@ export function datedCredit(text: string, now: Date): string {
 
 /**
  * Asks how a credit line may stand in `printed`: its year of retrieval is the year its answer was read in, which is not
- * today's for an answer of the old year shown in the new one. So the line in each year `printed` names, none later than
- * `now`'s; any other line as it is.
+ * today's for an answer of the old year shown in the new one. So the line in each year `printed` names, from `since` (last
+ * year; a check of recorded answers names the year of its oldest) to `now`'s; any other line as it is.
  */
-export function creditsPrintedIn(printed: string, now: Date): (text: string) => string[] {
-  const years = [...new Set(printed.match(/\b20\d\d\b/gu))].filter((y) => y <= YEAR.format(now));
+export function creditsPrintedIn(printed: string, now: Date, since = Number(YEAR.format(now)) - 1): (text: string) => string[] {
+  const years = [...new Set(printed.match(/\b20\d\d\b/gu))].filter((y) => Number(y) >= since && y <= YEAR.format(now));
   return (text) => (text.includes(RETRIEVAL_YEAR) ? years.map((y) => text.split(RETRIEVAL_YEAR).join(y)) : [text]);
 }
 

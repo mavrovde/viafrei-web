@@ -50,6 +50,7 @@
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
 import { creditsPrintedIn } from "../src/site/attribution-year.js";
+import { RECORDED_SINCE } from "../test/recorded-since.js";
 
 export type Finding = { readonly where: string; readonly text: string; readonly why: string };
 
@@ -393,7 +394,7 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
   const latinOk = LATIN_OK[lang];
   const printed = [...page.texts, ...page.otherLang].map((x) => x.text).concat(page.names).join("\n");
   const licence = verbatim
-    .flatMap(creditsPrintedIn(printed, new Date()))
+    .flatMap(creditsPrintedIn(printed, new Date(), RECORDED_SINCE))
     .map(norm)
     .filter((s) => s !== "")
     .sort((a, b) => b.length - a.length);
