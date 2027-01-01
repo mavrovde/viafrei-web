@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { departureOf, lineOf } from "../src/features/station/departures.js";
+import { stationFirstHtml } from "../src/features/station/first.js";
 import { departureRow } from "../src/features/station/departures-table.js";
 import { isReplacementBus, type TravelMode, type TravelModeInput, travelModeOf } from "../src/features/station/travel-mode.js";
 
@@ -94,5 +95,9 @@ describe("a long-distance train's name on a board", () => {
     const row = (o: Record<string, unknown>): string => departureRow("de", departureOf({ ...train, destination: "Interlaken Ost", ...o })!, new Date(train.plannedAt));
     expect(row({})).toContain("ICE 377");
     expect(row({ category: null })).not.toContain("377");
+  });
+  it("the station's first block writes it too", () => {
+    const head = (o: Record<string, unknown>): string => stationFirstHtml("de", { slug: "x", ampel: null, stand: "", lifts: null, alerts: null, roads: { closures: 0, jams: 0, warnings: 0, roadworks: 0 }, roadsAhead: null, gap: false, departures: [departureOf({ ...train, ...o })!], hasPlatforms: false, cards: { board: "", lifts: "", alerts: "" }, lead: "" }, new Date(train.plannedAt));
+    expect([head({}).includes(">ICE 377<"), head({ category: null }).includes(">47<"), head({ category: null, line: " " }).includes(">–<")]).toEqual([true, true, true]);
   });
 });
