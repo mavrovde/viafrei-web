@@ -53,6 +53,15 @@ describe("#1083 AC 8: no horizontal scroll at phone widths either side of the na
         // the board's own box stays inside the viewport: a wide table scrolls in it, never past the page's edge
         const right = await page.$$eval(`${BOARD} .stlive__display`, (ds) => Math.max(...ds.filter((d) => (d as HTMLElement).offsetParent !== null).map((d) => d.getBoundingClientRect().right)));
         expect(right, `${lang} ${String(width)}`).toBeLessThanOrEqual(width);
+        // and the head line's time inside the box: the table is wider than it, and a time with its year was cut at the edge
+        const beyond = await page.$$eval(`${BOARD} .stlive__display`, (ds) =>
+          ds.filter((d) => (d as HTMLElement).offsetParent !== null).map((d) => {
+            const time = d.querySelector(".stlive__stand time");
+            return time === null ? NaN : Math.max(...[...time.getClientRects()].map((r) => r.right)) - d.getBoundingClientRect().right;
+          }),
+        );
+        expect(beyond.length, `${lang} ${String(width)}: no head line`).toBeGreaterThan(0);
+        for (const px of beyond) expect(px, `${lang} at ${String(width)} px: the board's time runs ${String(px)} px past its edge`).toBeLessThanOrEqual(0);
         await ctx.close();
       }
     });

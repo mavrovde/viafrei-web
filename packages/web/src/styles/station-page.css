@@ -70,10 +70,11 @@
 .stlive__display th, .stlive__display .pcard__board th { color: var(--board-muted); font-weight: normal; } /* the second: the board's own `.pcard__board th` (site.css, loaded later) would put --fg-muted on the dark display — axe at 1440, #1180 AC 6 */
 .stlive__display a { color: var(--board-fg); }
 .stlive__display .stpage__note { color: var(--board-fg); margin: var(--s-1) 0 0; }
-.stlive__cap { caption-side: top; text-align: left; margin: 0; padding: var(--s-1) 0; font-weight: var(--weight-strong); }
+/* the table may be wider than the phone and scrolls in the display: its head line wraps at what is in view, the phone less the gutters of page, card and display (5.25rem) */
+.stlive__cap { caption-side: top; text-align: left; margin: 0; max-width: calc(100vw - 5.25rem); padding: var(--s-1) 0; font-weight: var(--weight-strong); }
 /* #1083: the head line — the side word, the station's name, "Stand HH:MM" (muted, tabular); it wraps on a phone */
 .stlive__display .stlive__cap-name { margin-left: var(--s-1); }
-.stlive__display .stlive__stand { font-variant-numeric: tabular-nums; color: var(--board-muted); font-weight: normal; margin-left: var(--s-1); white-space: nowrap; }
+.stlive__display .stlive__stand { font-variant-numeric: tabular-nums; color: var(--board-muted); font-weight: normal; margin-left: var(--s-1); }
 /* owner 2026-11-02: the place card's row cells (one format everywhere) in the display's colours */
 .stlive__display .pcard__board, .stlive__display .pcard__in, .stlive__display ins { color: var(--board-fg); }
 /* #1147: the replacement-bus badge on the display takes the display's ink — the card's ink on the board's navy was 1.05:1 (axe) */
