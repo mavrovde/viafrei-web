@@ -42,12 +42,16 @@ function shownRule(lang: Lang, rule: Rule | undefined): ShownRule | null {
   return { html: `${esc(said)}${basis === null ? "" : ` (${nameHtml(basis)})`}${doubt}`, reviewedOn };
 }
 
+/** The oldest of the days that are given (ISO dates compare as text), null where none is. */
+export const oldestDay = (days: readonly (string | null | undefined)[]): string | null =>
+  days.reduce<string | null>((oldest, day) => (day != null && (oldest === null || day < oldest) ? day : oldest), null);
+
 /** The sentences on entering a zone (the API's rules, else the site's one), and the oldest day one of them was last read: never the whole topic's, which counts rules that are not shown. */
-export function zoneRulesOf(lang: Lang, data: Readonly<Record<string, unknown>>): { readonly rules: readonly string[]; readonly reviewedOn: string } {
+export function zoneRulesOf(lang: Lang, data: Readonly<Record<string, unknown>>): { readonly rules: readonly string[]; readonly reviewedOn: string | null } {
   const all = objs(data["rules"]);
   const of = (id: string): ShownRule | null => shownRule(lang, all.find((x) => x["id"] === id));
   const entry = of(ENTRY_RULE);
   if (entry === null) return { rules: [esc(BLOCKS_COPY[lang].place.zone.plaque)], reviewedOn: OWN_REVIEWED };
   const shown = [entry, ...NEXT_RULES.map(of).filter((x) => x !== null)];
-  return { rules: shown.map((x) => x.html), reviewedOn: shown.map((x) => x.reviewedOn).sort()[0]! };
+  return { rules: shown.map((x) => x.html), reviewedOn: oldestDay(shown.map((x) => x.reviewedOn)) };
 }

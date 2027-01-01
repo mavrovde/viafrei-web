@@ -36,7 +36,7 @@ import { PLACE_LIMITS, PLACE_RINGS_M } from "../features/place/rules.js";
 import type { Point } from "../features/place/cells.js";
 import { footOf, isLamp, type Lamp, LAMP_WORD, ring } from "../features/place/parts.js";
 import { LAMP_CARD } from "../features/motorway/ampel.js";
-import { zoneRulesOf } from "./zone-rules.js";
+import { oldestDay, zoneRulesOf } from "./zone-rules.js";
 
 /** A place overview's named point, "lat,lon" to five places (the place page's cards' `at`); null without a name or a location. */
 export function namedPointOf(data: unknown): { readonly name: string; readonly at: string } | null {
@@ -405,9 +405,8 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
   // a zone in force is spoken of: the one around the point, for which no entry speaks (the block stands only with its boundary's sentence), or the entry's own
   const inForce = entry === null ? plaque?.["from"] === "national_fact" : liftedOn === null && (entry.plakette === "green" || !entry.covered);
   const entering = inForce ? zoneRulesOf(lang, data) : { rules: [], reviewedOn: null };
-  // the older first; no day sorts after every day
-  const [reviewedOn] = [sentence === "" ? null : entry?.reviewedOn, entering.reviewedOn].sort();
-  return { boundary, sentence, entry, rules: entering.rules, reviewedOn: reviewedOn ?? null };
+  const reviewedOn = oldestDay([sentence === "" ? null : entry?.reviewedOn, entering.reviewedOn]);
+  return { boundary, sentence, entry, rules: entering.rules, reviewedOn };
 }
 
 /** The zone block's question to an assistant, naming the place (or the entry's town). */
