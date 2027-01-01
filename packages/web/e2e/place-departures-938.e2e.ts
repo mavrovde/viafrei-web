@@ -21,8 +21,6 @@ import ROAD_WEATHER from "../test/fixtures/api-snapshots/getWeatherRisk.json" wi
 import { appReference, type AppAny } from "../test/app-reference.js";
 const { DWD_LEVEL_NAMES, DWD_ROAD_SUMMARY_LINE, DWD_SUMMARY_LINE, DWD_TRANSLATED_LINE } = await appReference(import.meta.url, "@viafrei/digest");
 const { LICENCE_CATALOGUE, MTSK_CONSUMER_NOTE, conditionAsRegistered } = await appReference(import.meta.url, "@viafrei/ingest");
-// the year rule is the site's own copy, held equal to the register's at every edge by test/attribution-year.test.ts
-import { datedCredit as datedAttribution } from "../src/site/attribution-year.js";
 const { ATTRIBUTION } = await appReference(import.meta.url, "@viafrei/ingest");
 
 const HBF = encodeURIComponent("de:05315:11201");
@@ -195,11 +193,11 @@ const VERBATIM: readonly string[] = [
   MTSK_CONSUMER_NOTE,
   // the road-weather stations' own names as the API answers it (a DWD measuring point, printed as a name)
   ...(ROAD_WEATHER as { readonly data: { readonly roadForecast: readonly { readonly name: string }[] } }).data.roadForecast.map((f) => f.name),
-  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => datedAttribution(r.text, new Date())),
+  ...Object.values(ATTRIBUTION as Record<string, AppAny>).map((r) => String(r.text)),
   ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote === undefined ? [] : [conditionAsRegistered(r.conditionNote.de, "de")])),
   // the register's English form, which the API answers every page not in German with (the road-weather disclaimer)
   ...Object.values(ATTRIBUTION as Record<string, AppAny>).flatMap((r) => (r.conditionNote?.en === undefined ? [] : [conditionAsRegistered(r.conditionNote.en, "en")])),
-  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => datedAttribution(r.attribution ?? "", new Date())),
+  ...Object.values(LICENCE_CATALOGUE as Record<string, AppAny>).map((r) => String(r.attribution ?? "")),
   DWD_SUMMARY_LINE,
   // #1085: the place Ampel credits a slipperiness reason with the road-weather summary line, as the motorway Ampel does
   DWD_ROAD_SUMMARY_LINE,

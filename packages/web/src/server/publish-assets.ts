@@ -28,7 +28,7 @@ import { withDeadline } from "../lib/read-deadline.js";
 import { logLine } from "../lib/log.js";
 import type { Env } from "../lib/process-env.js";
 import { readSettings, readSharedAssetsDir } from "../lib/settings.js";
-import { FILES_DIR, isAssetName, readAsset } from "./shared-assets.js";
+import { FILES_DIR, isAssetName, readAsset, unlessGone } from "./shared-assets.js";
 
 const RELEASES_DIR = "releases";
 const TMP_DIR = "tmp";
@@ -133,8 +133,9 @@ async function removeLeftovers(o: PublishOptions): Promise<void> {
   const dir = join(o.dir, TMP_DIR);
   for (const name of await readdir(dir)) {
     const path = join(dir, name);
-    const { mtimeMs } = await stat(path);
-    if (o.now - mtimeMs > o.publishMaxMs) await rm(path, { force: true });
+    // null: its writer, another instance that starts now, has put it in its place meanwhile
+    const left = await unlessGone(stat(path));
+    if (left !== null && o.now - left.mtimeMs > o.publishMaxMs) await rm(path, { force: true });
   }
 }
 

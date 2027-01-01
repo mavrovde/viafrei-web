@@ -9,15 +9,15 @@ import type { NewsFacts } from "../types.js";
 
 /** All of them were asked for in one issue of this repository. */
 const ISSUE = 358;
-const entry = (id: string, date: string, tool: string, credits: readonly string[], kind: "new" | "better" = "new"): NewsFacts => ({ id, kind, date, release: null, issue: ISSUE, credits, tool });
+const entry = (id: string, date: string, tool: string, credits: readonly string[], { kind = "new", names = [] }: Partial<Pick<NewsFacts, "kind" | "names">> = {}): NewsFacts => ({ id, kind, date, release: null, issue: ISSUE, credits, tool, names });
 
 export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
-  entry("parkhaeuser-zeiten-gebuehren", "2026-12-31", "find_parking", ["freiburg_parkleitsystem", "parkapi_bw_freiburg", "parkapi_bw_pbw"]),
+  entry("parkhaeuser-zeiten-gebuehren", "2026-12-31", "find_parking", ["freiburg_parkleitsystem", "parkapi_bw_freiburg", "parkapi_bw_pbw"], { names: ["Zentrum Oberwiehre"] }),
   // the register's rule for fuel: the news names no price and no order of filling stations, and does not credit their source
   entry("tanken-laden-orte", "2026-12-31", "find_charging_station", ["bnetza_lsr", "mobilithek_afir_ecomovement", "afir_stadtwerke_leipzig_dyn"]),
   entry("parkplaetze-wer-darf", "2026-12-30", "find_parking", ["osm", "muenster_pls"]),
   entry("ueber-viafrei-22-sprachen", "2026-12-30", "check_autobahn_traffic", ["autobahn"]),
-  entry("haltestellen-adressen", "2026-12-28", "get_departures", ["delfi_static", "delfi_siri_et", "delfi_rt_tu", "vrn_rt"]),
+  entry("haltestellen-adressen", "2026-12-28", "get_departures", ["delfi_static", "delfi_siri_et", "delfi_rt_tu", "vrn_rt"], { names: ["Mannheim Hauptbahnhof"] }),
   entry("fahrrad-abstellen-reparieren-teilen", "2026-12-25", "find_parking", [
     "karlsruhe-fahrradabstellanlagen",
     "rostock-fahrradparken",
@@ -27,7 +27,7 @@ export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
     "hh-switch-punkte",
     "gbfs_nextbike",
     "gbfs_donkey",
-  ]),
+  ], { names: ["nextbike", "Donkey Republic", "Marktplatz"] }),
   entry("behindertenparkplaetze-sechs-staedte", "2026-12-25", "find_parking", [
     "bielefeld-behindertenparkplaetze",
     "freiburg-behindertenparkplaetze",
@@ -37,11 +37,11 @@ export const NEWS_DECEMBER_2026: readonly NewsFacts[] = [
     "ulm-behindertenparkplaetze",
     "karlsruhe-wohnmobilparkplaetze",
     "rothenburg-wohnmobilstellplaetze",
-  ]),
+  ], { names: ["Rothenburg ob der Tauber", "Rothenburg ob der Tauberben", "ob der Tauber"] }), // Hungarian declines its end, others the town alone
   entry("lkw-verbote-hoehen-gewichte", "2026-12-25", "check_road_status", ["lorry_dresden_verbotszonen", "lorry_dresden_vorrangrouten", "lorry_sevas_nrw", "lorry_hb_durchfahrtshoehen"]),
   entry("baustellen-bochum-norderstedt-rostock-wesel", "2026-12-23", "check_road_status", ["bochum-baustellen", "norderstedt-baustellen", "rostock-baustellen", "wesel-baustellen"]),
-  entry("ladepunkte-weitere-betreiber", "2026-12-22", "find_charging_station", ["afir_stadtwerke_leipzig_dyn", "afir_virta_dyn", "afir_evry_dyn", "afir_ladegmbh_dyn", "afir_pump_dyn"]),
+  entry("ladepunkte-weitere-betreiber", "2026-12-22", "find_charging_station", ["afir_stadtwerke_leipzig_dyn", "afir_virta_dyn", "afir_evry_dyn", "afir_ladegmbh_dyn", "afir_pump_dyn"], { names: ["Stadtwerke Leipzig", "Virta", "EVRY", "LADE", "PUMP"] }),
   // what works better is no source's: nothing is credited
-  entry("seiten-seltener-ueberlastet", "2026-12-31", "check_autobahn_traffic", [], "better"),
-  entry("fehlendes-wird-gesagt", "2026-12-31", "check_road_status", [], "better"),
+  entry("seiten-seltener-ueberlastet", "2026-12-31", "check_autobahn_traffic", [], { kind: "better" }),
+  entry("fehlendes-wird-gesagt", "2026-12-31", "check_road_status", [], { kind: "better" }),
 ];

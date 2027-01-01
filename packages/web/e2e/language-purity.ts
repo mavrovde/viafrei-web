@@ -49,6 +49,7 @@
  */
 import { shortSource } from "@viafrei/design";
 import catalogue from "../src/generated/catalogue.json" with { type: "json" };
+import { creditsPrintedIn } from "../src/site/attribution-year.js";
 
 export type Finding = { readonly where: string; readonly text: string; readonly why: string };
 
@@ -372,7 +373,9 @@ export const PUBLISHERS: ReadonlySet<string> = new Set(catalogue.credits.map((c)
 
 /**
  * Judges one page's text for one language. `verbatim` is every licence string a
- * page may print in German; `used`, when given, collects the allow-list
+ * page may print in German, a register line as the register writes it: one with
+ * `{Jahr}` is licence text in the year its answer was read in, which a recorded
+ * answer keeps (`creditsPrintedIn`); `used`, when given, collects the allow-list
  * entries (`LATIN_COMMON`, `LATIN_PHRASES`) this page actually needed.
  *
  * `publishers`: the register's short publisher names (`shortSource` of each register line, as `Answer.astro` prints them in
@@ -388,7 +391,9 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
   const norm = (s: string): string => s.replace(/\s+/g, " ").trim();
   const names = NAMES[lang] ?? [];
   const latinOk = LATIN_OK[lang];
+  const printed = [...page.texts, ...page.otherLang].map((x) => x.text).concat(page.names).join("\n");
   const licence = verbatim
+    .flatMap(creditsPrintedIn(printed, new Date()))
     .map(norm)
     .filter((s) => s !== "")
     .sort((a, b) => b.length - a.length);
@@ -428,7 +433,7 @@ export function judge(lang: string, page: PageText, verbatim: readonly string[],
     // source list) is that line's text, which is accepted verbatim — a sentence still cannot hide as a name
     // a publisher's words quoted („…“, a note's binding original) are judged without the quote marks
     const bare = name.replace(/^„([\s\S]*)“$/u, "$1");
-    if (w !== null && bare.length > 3 && verbatim.some((v) => norm(v).includes(norm(bare)))) continue;
+    if (w !== null && bare.length > 3 && licence.some((l) => l.includes(norm(bare)))) continue;
     if (w !== null) findings.push({ where: '[translate="no"]', text: name, why: `German "${w[0]}" inside a name` });
   }
   for (const { lang: other, text } of page.otherLang) {

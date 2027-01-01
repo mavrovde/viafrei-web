@@ -22,6 +22,8 @@ describe("the page list of the browser suites", () => {
     const tests = TABLE.tests as Readonly<Record<string, readonly string[] | "site">>;
     expect(Object.keys(tests).sort()).toEqual(files.sort());
     for (const f of TABLE.small) expect(files, "the small set").toContain(f);
+    // a file for "site" that the small set leaves out runs at night alone (the language check did, and nobody saw it): the table says so
+    expect(Object.keys(TABLE.night).sort(), "the files no release runs").toEqual(Object.keys(tests).filter((f) => tests[f] === "site" && !TABLE.small.includes(f)).sort());
     // what a file asks for by the site's own path makers, it opens or links to; one test more is no harm
     const opens = [[/\bmotorwayPath\(/u, "motorway"], [/\bstationPath\(/u, "station"], [/\bplacePath\(/u, "place"], [/\broadPath\(/u, "road"], [/\btownEnergyPath\(/u, "town-fuel"]] as const;
     for (const [f, kinds] of Object.entries(tests)) {
@@ -30,6 +32,7 @@ describe("the page list of the browser suites", () => {
       for (const k of kinds) expect(Object.keys(TABLE.pages), f).toContain(k);
       const text = readFileSync(new URL(`${f}.e2e.ts`, dir), "utf8");
       const asked = opens.filter(([re]) => re.test(text)).map(([, k]) => k as string);
+      if (/\bPAGES\b.*from "..\/src\/site\/pages.js"/u.test(text)) asked.push(...PAGES.map((p) => p.id));
       const named = [...text.matchAll(/\bpathFor\("([a-z0-9]+)"/gu)].map((m) => m[1] ?? "");
       for (const k of new Set([...asked, ...named])) expect(kinds, `${f} opens ${k}: name it in e2e/pages-tested.json`).toContain(k);
     }

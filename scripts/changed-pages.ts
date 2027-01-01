@@ -46,12 +46,17 @@ const PICTURES = `${E2E}__screenshots__/linux/`;
 export type Table = {
   /** Every kind of page, by its page file under `src/pages/[lang]`. */
   readonly pages: Readonly<Record<string, string>>;
-  /** The kinds each browser file tests; "site": what all pages have in common. */
+  /**
+   * The kinds each browser file tests; "site": what all pages have in common, which no page's own change can break. What
+   * judges the words or the sources a page prints is none of these: it names the kinds it reads.
+   */
   readonly tests: Readonly<Record<string, readonly string[] | "site">>;
   /** The kinds each folder of src/features belongs to; none: what several kinds share. */
   readonly features: Readonly<Record<string, readonly string[]>>;
   /** The browser files of the small set. */
   readonly small: readonly string[];
+  /** The files for "site" outside the small set, each with what it tests: no release runs them, only the night. */
+  readonly night: Readonly<Record<string, string>>;
 };
 
 /** What a changed file touches: kinds of pages, "all" of them (which is the small set, beside the kinds), one test, one picture, or nothing. */

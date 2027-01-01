@@ -94,7 +94,7 @@ describe("the two other jobs", () => {
     s.through();
     expect(facts).toEqual([
       { is: "test", id: "t", name: "t", ms: 1.3, ok: true, by: [2, 3] },
-      { is: "test", id: "u", name: "t", ms: 1, ok: false, error: "no", by: [3] },
+      { is: "test", id: "u", name: "t", ms: 1, ok: false, error: "no\nmore", by: [3] },
       { is: "loaded", by: [1] },
     ]);
   });

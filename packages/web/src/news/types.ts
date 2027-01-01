@@ -40,6 +40,11 @@ export type NewsFacts = {
   readonly credits: readonly string[];
   /** The tool that answers `ask`. */
   readonly tool: string;
+  /**
+   * The proper names its words keep as they are written in Germany, in whichever languages do: operators, squares, a
+   * town that few languages have a name of their own for. A page marks them as names (`translate="no"`).
+   */
+  readonly names?: readonly string[];
 };
 
 export type NewsEntry = NewsFacts & { readonly text: Partial<Record<Lang, NewsText>> };

@@ -37,15 +37,18 @@ const TYPES: Readonly<Record<string, string>> = {
 };
 const typeOf = (name: string): string => TYPES[name.slice(name.lastIndexOf(".") + 1)] ?? "application/octet-stream";
 
-/** A file opened for reading, null where there is none; a link is not followed. */
-async function opened(path: string): Promise<FileHandle | null> {
+/** What is asked of a file, null where there is none: in a folder many write to, one that was listed may be gone by now. */
+export async function unlessGone<T>(asked: Promise<T>): Promise<T | null> {
   try {
-    return await open(path, constants.O_RDONLY | constants.O_NOFOLLOW);
+    return await asked;
   } catch (e) {
     if ((e as { readonly code?: unknown }).code === "ENOENT") return null;
     throw e;
   }
 }
+
+/** A file opened for reading, null where there is none; a link is not followed. */
+const opened = (path: string): Promise<FileHandle | null> => unlessGone(open(path, constants.O_RDONLY | constants.O_NOFOLLOW));
 
 /** The bytes of a file of at most `maxBytes`, null where there is none. */
 export async function readAsset(path: string, maxBytes: number): Promise<Buffer | null> {

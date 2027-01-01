@@ -12,6 +12,7 @@ import { t } from "../i18n/index.js";
 import { restClass, rowsFold } from "../lib/card-rows.js";
 import { calendarDay } from "../lib/dates.js";
 import { homeNewsFor } from "../news/entries.js";
+import { withNames } from "../shared/with-names.js";
 import { pathFor, type Lang } from "../site/pages.js";
 
 interface Props {
@@ -32,7 +33,7 @@ const page = pathFor("news", lang);
             <li class={restClass(i)}>
               <span class={`news-badge news-badge--${e.kind}`}>{t(lang, e.kind === "new" ? "newsPage.badgeNew" : "newsPage.badgePlan")}</span>{" "}
               <time datetime={e.date}>{calendarDay(e.date, lang)}</time>{" "}
-              <a href={`${page}#${e.id}`}>{e.t.title}</a>
+              <a href={`${page}#${e.id}`} set:html={withNames(e.t.title, e.names ?? [])} />
             </li>
           ))}
         </ul>

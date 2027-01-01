@@ -4,6 +4,7 @@
  * on (`switched`, mutants.ts), its hooks included. Only vitest's hooks are here; what they decide is `session.ts`.
  */
 import { appendFileSync, readFileSync } from "node:fs";
+import { stripVTControlCharacters } from "node:util";
 import { TestRunner, vi, type RunnerTestCase, type SerializedConfig } from "vitest";
 import { FACTS_FILE, JOB_FILE, named, type Job } from "./job.js";
 import { SWITCH } from "./mutants.js";
@@ -16,6 +17,11 @@ const session = new Session(JSON.parse(readFileSync(named(process.env, JOB_FILE)
 // a test may put its own clock in the place of these
 const clock = performance.now.bind(performance);
 const timers = { set: setTimeout, clear: clearTimeout };
+
+/** What is kept of a failure: its message, then the lines that differ (a comparison's message alone names no value). */
+const REASON_MAX = 2000;
+const reasonOf = (e: { readonly message?: string; readonly diff?: string } | undefined): string | undefined =>
+  e === undefined ? undefined : stripVTControlCharacters([e.message, e.diff].filter((x) => x !== undefined).join("\n")).slice(0, REASON_MAX);
 
 export default class MutationRunner extends TestRunner {
   private began = 0;
@@ -51,7 +57,7 @@ export default class MutationRunner extends TestRunner {
     const result = test.result;
     if (result === undefined) return;
     const threw = result.state === "fail";
-    const ended = session.ended({ id: test.id, name: test.fullName, ms: clock() - this.began, threw, fails: test.fails === true, error: result.errors?.[0]?.message });
+    const ended = session.ended({ id: test.id, name: test.fullName, ms: clock() - this.began, threw, fails: test.fails === true, error: reasonOf(result.errors?.[0]) });
     if (!ended.goesOn) return;
     if (ended.failed) vi.useRealTimers(); // a test that stopped half way has not put the clock back
     result.state = "pass";

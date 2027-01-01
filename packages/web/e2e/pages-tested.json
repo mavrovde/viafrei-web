@@ -75,7 +75,7 @@
     "indexnow": "site",
     "journey-1000": ["start", "place", "motorway"],
     "lang-redirect": "site",
-    "language": "site",
+    "language": ["start", "connect", "developers", "business", "fuel", "news", "motorways", "404", "motorway", "place", "station"],
     "legal": ["impressum", "datenschutz", "terms"],
     "live-map-1183": ["start", "motorway", "station"],
     "live-map-places-1183": ["road", "state"],
@@ -125,7 +125,7 @@
     "seo-head-1310": "site",
     "sid-54": ["motorway", "terms"],
     "sid-remember": ["place", "motorway", "terms"],
-    "site": "site",
+    "site": ["start", "connect", "developers", "business", "fuel", "charging", "news", "motorways", "stations", "states", "roads", "examples", "about", "impressum", "datenschutz", "terms", "404"],
     "spot-1171": ["start"],
     "station": ["place", "stations", "station"],
     "station-246": ["stations", "station"],
@@ -173,6 +173,7 @@
     "header-1158",
     "header-1201",
     "indexnow",
+    "language",
     "legal",
     "mobile-390",
     "motorway-freshness",
@@ -184,5 +185,22 @@
     "seo-head-1310",
     "station-top-1087",
     "terms"
-  ]
+  ],
+  "night": {
+    "a11y": "the keyboard path and the size of the controls of all pages",
+    "a11y-axe-2": "a part of the audit; before a release a11y-axe-1 audits the chosen pages alone",
+    "a11y-axe-3": "a part of the audit",
+    "a11y-axe-4": "a part of the audit",
+    "clarity-717": "the measurement behind the consent",
+    "consent-sheet-fs10": "the consent sheet's sizes in every language",
+    "csp-inline-style-1103": "the nonce of every page's own styles",
+    "flags": "the language menu's flags",
+    "header-1089": "the header's row in every language",
+    "header-1153": "the header's search and place",
+    "lang-redirect": "the first visit's language",
+    "place-pill-1187": "the header's place from page to page",
+    "place-pill-1198": "the header's place from page to page",
+    "recent-kinds-1186": "the header's recent places",
+    "visual-clock": "the clock of the pictures"
+  }
 }

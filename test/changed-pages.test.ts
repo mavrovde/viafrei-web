@@ -126,6 +126,10 @@ describe("the choice before a release", () => {
     expect(c.reasons).toEqual([`${SRC}layouts/NewsPage.astro: news`]);
   });
 
+  it("words: a news entry, a text all pages take theirs from, and a page's own words have the check of every language", () => {
+    for (const f of ["news/facts/december-2026.ts", "news/i18n/el.json", "blocks/copy/el.json", "layouts/NewsPage.astro", "pages/[lang]/business.astro"]) expect(pick(SRC + f).tests, f).toContain("language");
+    expect(pick(`${SRC}layouts/AboutPage.astro`).tests).not.toContain("language");
+  });
   it("a change of every page: the small set, and beside it the pages that changed themselves", () => {
     const c = pick(`${SRC}layouts/Base.astro`, `${SRC}layouts/NewsPage.astro`);
     expect(c).toMatchObject({ pages: ["news"], small: true });
@@ -135,7 +139,7 @@ describe("the choice before a release", () => {
 
   it("a test and a picture that changed run themselves; what is gone runs nothing", () => {
     const c = choose([...change("packages/web/e2e/tiles.e2e.ts", "packages/web/e2e/a11y-axe-3.e2e.ts", "packages/web/e2e/__screenshots__/linux/de-news-375-dark.png", `${SRC}layouts/AboutPage.astro`), { file: "packages/web/e2e/gone.e2e.ts", gone: true }, { file: `${SRC}components/Gone.astro`, gone: true }], world());
-    expect(c).toMatchObject({ pages: ["about"], small: false, tests: ["a11y-axe-1", "tiles"], pictures: ["de-news-375-dark.png"] });
+    expect(c).toMatchObject({ pages: ["about"], small: false, tests: ["a11y-axe-1", "site", "tiles"], pictures: ["de-news-375-dark.png"] });
     expect(pictureArgs(c)).toBe("--pages=about --shots=de-news-375-dark.png");
   });
 
