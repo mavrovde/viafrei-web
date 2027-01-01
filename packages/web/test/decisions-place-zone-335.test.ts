@@ -176,6 +176,13 @@ describe("who may drive in", () => {
     expect(dated([ENTRY, { ...FOREIGN, reviewedOn: "2026-12-05" }, { ...BUY, reviewedOn: "2026-12-20" }]).at(-1)).toBe(day("5. Dezember 2026"));
     expect(dated([{ ...ENTRY, reviewedOn: "2026-09-19" }])).toEqual([...own("de"), day("1. Januar 2027")]);
   });
+  it.each<[string, string | null, string]>([
+    ["the town's entry read before the rules", "2026-10-22", "22. Oktober 2026"],
+    ["an entry without a day", null, "1. Januar 2027"],
+    ["an entry read after them", "2027-01-15", "1. Januar 2027"],
+  ])("the older day of the two: %s", (_, reviewedOn, d) => {
+    for (const list of [[ENTRY], undefined]) expect(said({ zoneCity: { ...CITY, reviewedOn }, rules: list }).at(-1)).toBe(day(d));
+  });
 
   const told = (x: Row, text: string, state = "done"): Row => ({ ...x, textTranslation: { state, language: "ru", text: state === "done" ? text : null, machine: false } });
   it("in another language its translation; without one the site's sentence, never the English one", () => {

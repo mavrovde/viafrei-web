@@ -384,7 +384,7 @@ function zoneBoundaryHtml(lang: Lang, v: Readonly<Record<string, unknown>>, zone
   return esc(verdict + plaque + date);
 }
 
-/** The zone block's sentences from the answer: the boundary's (empty when none answers), the entry's (empty when none speaks) and those on entering, where one of the two speaks of a zone in force; `reviewedOn`: the day those were last read, without them the entry's own, null when neither stands. */
+/** The zone block's sentences from the answer: the boundary's (empty when none answers), the entry's (empty when none speaks) and those on entering, where one of the two speaks of a zone in force; `reviewedOn`: the older of the days the entry and those were last read, null when neither says one. */
 type ZoneSentences = { readonly boundary: string; readonly sentence: string; readonly entry: ZoneEntry | null; readonly rules: readonly string[]; readonly reviewedOn: string | null };
 
 /**
@@ -404,7 +404,10 @@ function zoneSentencesOf(lang: Lang, data: Readonly<Record<string, unknown>>, at
   const sentence = entry === null ? "" : zoneEntryHtml(lang, entry, liftedOn);
   // a zone in force is spoken of: the one around the point, for which no entry speaks (the block stands only with its boundary's sentence), or the entry's own
   const inForce = entry === null ? plaque?.["from"] === "national_fact" : liftedOn === null && (entry.plakette === "green" || !entry.covered);
-  return { boundary, sentence, entry, ...(inForce ? zoneRulesOf(lang, data) : { rules: [], reviewedOn: sentence === "" ? null : (entry?.reviewedOn ?? null) }) };
+  const entering = inForce ? zoneRulesOf(lang, data) : { rules: [], reviewedOn: null };
+  // the older first; no day sorts after every day
+  const [reviewedOn] = [sentence === "" ? null : entry?.reviewedOn, entering.reviewedOn].sort();
+  return { boundary, sentence, entry, rules: entering.rules, reviewedOn: reviewedOn ?? null };
 }
 
 /** The zone block's question to an assistant, naming the place (or the entry's town). */
