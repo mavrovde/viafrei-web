@@ -2,6 +2,24 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.46.0](https://github.com/mavrovde/viafrei-web/compare/v0.45.0...v0.46.0) (2027-01-01)
+
+
+### Added
+
+* **web:** what holds on the roads now stands first; every kind of place has its word ([#422](https://github.com/mavrovde/viafrei-web/issues/422)) ([4f49882](https://github.com/mavrovde/viafrei-web/commit/4f498821377cbcf2387755e5a2092293705c204d))
+
+
+### Fixed
+
+* **web:** a time of another year wraps and never widens the page ([#423](https://github.com/mavrovde/viafrei-web/issues/423)) ([f5898ec](https://github.com/mavrovde/viafrei-web/commit/f5898ec905ec01470db3b3e41b2fd340546e91ce))
+
+
+### Build and CI
+
+* automatic updates yield, outside services are asked again, page dates make themselves ([#414](https://github.com/mavrovde/viafrei-web/issues/414)) ([314be43](https://github.com/mavrovde/viafrei-web/commit/314be43caba5e1576438b480e627b2842e7f5e23))
+* the causes of jobs that were red once and then green ([#421](https://github.com/mavrovde/viafrei-web/issues/421)) ([d86314e](https://github.com/mavrovde/viafrei-web/commit/d86314e9272569e6fca9093bc0bc21d657e0d5d3))
+
 ## [0.45.0](https://github.com/mavrovde/viafrei-web/compare/v0.44.0...v0.45.0) (2026-12-31)
 
 
