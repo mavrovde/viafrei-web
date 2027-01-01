@@ -2,6 +2,14 @@
 
 History note: on 2026-12-02 this repository's history was rewritten to remove third-party data from test fixtures; every tag was re-pointed to its rewritten commit, and the commit links and provenance of older releases name the pre-rewrite commits.
 
+## [0.46.1](https://github.com/mavrovde/viafrei-web/compare/v0.46.0...v0.46.1) (2027-01-01)
+
+
+### Fixed
+
+* the low-emission zone says what the law says, and places, trains and lifts by their names ([#429](https://github.com/mavrovde/viafrei-web/issues/429)) ([fc454f1](https://github.com/mavrovde/viafrei-web/commit/fc454f19e1bcfe2d4cfdc47be2d604ddfb371ba3))
+* **web:** a credit counts in the year of its answer, and two starts at once do not stop the clearing ([#427](https://github.com/mavrovde/viafrei-web/issues/427)) ([7f05836](https://github.com/mavrovde/viafrei-web/commit/7f0583677e9fa9fe8ca93dbc930f30e9ddc56578))
+
 ## [0.46.0](https://github.com/mavrovde/viafrei-web/compare/v0.45.0...v0.46.0) (2027-01-01)
 
 
