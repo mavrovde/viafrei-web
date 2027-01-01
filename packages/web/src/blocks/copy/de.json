@@ -65,7 +65,8 @@
     "where": {
       "between": "zwischen {a} und {b}",
       "at": "bei {a}",
-      "near": "bei {town}"
+      "near": "bei {town}",
+      "in": "in {town}"
     },
     "dir": {
       "toward": "Richtung {to}",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "Auf jeder Autobahn",
       "link": "Auf jeder Autobahn: Tempo, Rettungsgasse, Notruf",
-      "speed": "Auf Autobahnen gibt es kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. Wer schneller fährt, kann bei einem Unfall mithaften. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Rettungsgasse: Sobald der Verkehr auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung stockt, ist zwischen der äußerst linken und der daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
+      "speed": "Für Pkw und Krafträder ohne Anhänger gibt es auf Autobahnen kein allgemeines Tempolimit, wo kein Schild etwas anderes anordnet; empfohlen ist die Richtgeschwindigkeit 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Rettungsgasse: Sobald die Fahrzeuge auf Autobahnen und Außerortsstraßen mit mindestens zwei Spuren je Richtung nur noch Schrittgeschwindigkeit fahren oder stehen, ist zwischen der äußerst linken und der rechts daneben liegenden Spur eine Gasse frei zu halten — sofort, nicht erst wenn das Blaulicht kommt. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ruft Rettungsdienst und Feuerwehr (europaweit), 110 die Polizei — kostenlos aus jedem Netz, auch ohne Guthaben. (Notrufverordnung (NotrufV))",
       "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Lkw-Fahrverbot",
-      "scope": "Sonntags und an Feiertagen dürfen Lkw über 7,5 t sowie Lkw mit Anhänger von 0 bis 22 Uhr nicht fahren. (§ 30 Abs. 3 StVO)",
+      "scope": "Sonntags und an Feiertagen dürfen Lkw über 7,5 t sowie Lkw mit Anhänger von 0 bis 22 Uhr keine Güter geschäftsmäßig oder gegen Entgelt befördern; auch die dazugehörigen Leerfahrten sind verboten. (§ 30 Abs. 3 StVO)",
       "now": "Heute ({why}) gilt das Verbot bis {t}.",
       "nowLands": "Heute ({why}) gilt das Verbot bis {t} – an dieser Autobahn nur in {lands}.",
       "nextOne": "Nächster Verbotstag: {list}.",
@@ -1292,9 +1293,10 @@
     },
     "zone": {
       "head": "Umweltzone",
-      "green": "{name}: Umweltzone — Einfahrt nur mit der grünen Plakette (Schadstoffgruppe 4).",
-      "plaque": "Erforderlich: die grüne Plakette (Schadstoffgruppe 4). Sie gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten gegen Vorlage der Zulassungsbescheinigung Teil I.",
-      "excluded": "{name} hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben. Ohne grüne Plakette besser nicht hineinfahren.",
+      "named": "{name}: Umweltzone.",
+      "sign": "Auf den Schildern steht die grüne Plakette (Schadstoffgruppe 4).",
+      "plaque": "In die Umweltzone darf in der Regel nur, wer die grüne Plakette an der Windschutzscheibe hat. Ausgenommen sind unter anderem Motorräder, Oldtimer mit entsprechendem Kennzeichen und Fahrzeuge mit E-Kennzeichen, E-Plakette oder einer Kennzeichnung, die ein anderer Staat eigens für Elektrofahrzeuge ausgibt. Die grüne Plakette gibt es bei Zulassungsstellen, TÜV/DEKRA/GTÜ/KÜS und anerkannten Werkstätten.",
+      "excluded": "{name} hat eine Umweltzone; ihre Daten dürfen wir nicht weitergeben.",
       "lifted": "{name}: Die Umweltzone wurde am {d} aufgehoben; eine Plakette ist dort nicht mehr nötig — maßgeblich bleibt die Beschilderung vor Ort.",
       "reviewed": "Geprüft am {d} · Informativ, keine Rechtsberatung.",
       "ask": "Welche Regeln gelten für die Umweltzone in {place}?",

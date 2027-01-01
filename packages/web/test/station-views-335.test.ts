@@ -1,18 +1,22 @@
 /** #335: what the station's cards decide, apart from how they print it. */
 import { describe, expect, it } from "vitest";
 import type { BlockRead } from "../src/blocks/common.js";
+import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { boardFilterOf, NO_FILTER } from "../src/features/station/board-filter.js";
 import type { BoardMoreAsk } from "../src/features/station/board-more.js";
 import { sideViewOf, stepViewOf } from "../src/features/station/board-view.js";
-import { liftListsOf, type LiftRow, liftRowOf, translatedTexts } from "../src/features/station/lift-view.js";
+import { liftListsOf, type LiftRow, liftRowsOf, translatedTexts } from "../src/features/station/lift-view.js";
 import { sectionsOf } from "../src/features/station/sections.js";
 import { sourcesCard, staticSources } from "../src/features/station/sources.js";
 import { type NearbyStop, stopFamilies } from "../src/features/station/stops.js";
 import { isTravelMode, TRAVEL_MODES } from "../src/features/station/travel-mode.js";
+import type { Lang } from "../src/site/pages.js";
 import { snapshotOf } from "./api-mock.js";
 
 const translated = (text: string) => ({ language: "en", state: "done", text, machine: true, leftOut: false, terms: [] });
 const lift = { id: "1", kind: "elevator", state: "inactive", position: "zu Gleis 4/5", equipmentNo: "77", stateExplanation: "Defekt", sourceFamily: "db_fasta" };
+/** A unit alone in its answer. */
+const liftRowOf = (lang: Lang, x: Record<string, unknown>): LiftRow => liftRowsOf(lang, [x])[0]!;
 
 describe("the lifts", () => {
   it("a unit is placed by the publisher's words, by their translation, else by its tracks, else by its number", () => {
@@ -23,9 +27,44 @@ describe("the lifts", () => {
     expect(liftRowOf("en", { ...lift, position: null, equipmentNo: null }).place).toBeNull();
   });
 
-  it("a unit of KVB is never placed by KVB's own words, in no language", () => {
-    const kvb = { ...lift, id: "kvb:011-51", sourceFamily: "kvb_aufzugsstoerung", position: "Am Brunnen", positionTranslation: translated("At the fountain") };
-    for (const lang of ["de", "en"] as const) expect(liftRowOf(lang, kvb).place).toMatchObject({ text: expect.stringContaining("011-51") as string });
+  it("a unit whose source asks that its description is not shown is told by its label, in no language by its words or its tracks", () => {
+    const hidden = { ...lift, descriptionShown: false, label: "011-51", positionTranslation: translated("to track 4/5"), place: "zu Gleis 4/5", placeTranslation: translated("to track 4/5") };
+    expect(liftRowOf("de", hidden).place).toEqual({ text: "Anlage Nr. 011-51" });
+    expect(liftRowOf("en", hidden).place).toEqual({ text: "unit no. 011-51" });
+    expect(liftRowOf("de", { ...hidden, label: null }).place).toEqual({ text: "Anlage Nr. 77" });
+    expect(liftRowOf("de", { ...hidden, label: null, equipmentNo: null }).place).toBeNull();
+    // the source is not named anywhere: one that says nothing of its descriptions shows them
+    expect(liftRowOf("de", { ...lift, sourceFamily: "kvb_aufzugsstoerung", descriptionShown: true, label: null }).place).toEqual({ text: "zu Gleis 4/5" });
+  });
+
+  it("a unit is told by its place without its kind and number, where the answer states it; the older one by its whole position", () => {
+    const told = { ...lift, position: "Aufzug 04 zu Gleis 2", positionTranslation: translated("Lift 04 to track 2"), place: "zu Gleis 2", placeTranslation: translated("to track 2") };
+    expect(liftRowOf("de", told).place).toEqual({ text: "zu Gleis 2" });
+    expect(liftRowOf("en", told).place).toMatchObject({ foreign: { original: "zu Gleis 2", translation: { text: "to track 2" } } });
+    expect(liftRowOf("de", { ...lift, position: "Aufzug 04 zu Gleis 2" }).place).toEqual({ text: "Aufzug 04 zu Gleis 2" });
+    // a position that says nothing beside the kind and the number: the number is the name
+    expect(liftRowOf("de", { ...told, position: "Aufzug 04", place: null }).place).toEqual({ text: "Anlage Nr. 77" });
+  });
+
+  it("two lifts to one platform are told by their whole positions, or their numbers, never by one and the same name", () => {
+    const to = (n: number, o: Record<string, unknown> = {}) => ({ ...lift, equipmentNo: `10${String(n)}`, position: `Aufzug ${String(n)} zu Bahnsteig 1/2`, positionTranslation: translated(`Lift ${String(n)} to platform 1/2`), place: "zu Bahnsteig 1/2", placeTranslation: translated("to platform 1/2"), ...o });
+    const said = (lang: Lang, ...rows: Record<string, unknown>[]) => liftRowsOf(lang, rows).map(({ place: w }) => (w === null ? null : "text" in w ? w.text : w.foreign.translation?.text));
+    expect(said("de", to(1), to(2))).toEqual(["Aufzug 1 zu Bahnsteig 1/2", "Aufzug 2 zu Bahnsteig 1/2"]);
+    expect(said("en", to(1), to(2))).toEqual(["Lift 1 to platform 1/2", "Lift 2 to platform 1/2"]);
+    // one elsewhere, and an escalator to the same platform, keep their places
+    expect(said("de", to(1), to(3, { place: "zu Gleis 9" }), to(2, { kind: "escalator" }))).toEqual(["zu Bahnsteig 1/2", "zu Gleis 9", "zu Bahnsteig 1/2"]);
+    // positions alike as well, or not told in the page's language: their numbers; without numbers what there is
+    const alike = { position: "zu Bahnsteig 1/2" };
+    expect(said("de", to(1, alike), to(2, alike))).toEqual(["Anlage Nr. 101", "Anlage Nr. 102"]);
+    const untold = { place: "zu Gleis 1", placeTranslation: null, positionTranslation: null };
+    expect(said("fr", to(1, { ...untold, position: "Aufzug 1 zu Gleis 1" }), to(2, { ...untold, position: "Aufzug 2 zu Gleis 1" }))).toEqual(["101", "102"].map((n) => fill(BLOCKS_COPY.fr.station.live.liftNumber, { n })));
+    const bare = { position: null, equipmentNo: null };
+    expect(said("de", to(1, bare), to(2, bare))).toEqual(["zu Bahnsteig 1/2", "zu Bahnsteig 1/2"]);
+  });
+
+  it("a place two units have names neither, unless there is no number to tell them by", () => {
+    expect(liftRowOf("de", { ...lift, nameShared: true }).place).toEqual({ text: "Anlage Nr. 77" });
+    expect(liftRowOf("de", { ...lift, nameShared: true, equipmentNo: null }).place).toEqual({ text: "zu Gleis 4/5" });
   });
 
   it("a unit of an unknown state stands open and is not counted out; a reason stands only beside one out of service", () => {

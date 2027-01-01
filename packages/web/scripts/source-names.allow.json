@@ -55,7 +55,6 @@
   "src/lib/answer-html.ts": { "ids": ["osm", "mobilithek_park_trucklounge", "mobilithek_park_trucklounge_occ"], "why": "share-alike databases whose own notice the text of an answer owes" },
   "src/lib/ask.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
   "src/lib/fold-credits.ts": { "ids": ["tankerkoenig"], "why": "legal duty: the fuel price operation and its purpose note are bound to this one source by its terms" },
-  "src/lib/kvb-units.ts": { "ids": ["kvb_"], "why": "one operator's units carry a label of their own, until the API states StationFacility.label" },
   "src/lib/place-api.ts": { "ids": ["bast_lcl"], "why": "the junction register credits a junction's name when the answer names no other source" },
   "src/lib/place-asks.ts": { "ids": ["mobilithek_", "tankerkoenig", "dwd_road"], "why": "the register's prefix, the price source's legal duty, and the road-weather lines that are no source of a warning sentence" },
   "src/lib/site-examples-project.ts": { "ids": ["tankerkoenig", "toll_collect_sid", "dwd", "bkg_gvisys", "dwd_road"], "why": "recorded examples with their date and their credits: published history, not the live list" },

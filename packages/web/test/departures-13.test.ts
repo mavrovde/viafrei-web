@@ -3,7 +3,9 @@
  * route type first, the line and the category where the type says no more; a rail replacement bus before all.
  */
 import { describe, expect, it } from "vitest";
-import { departureOf } from "../src/features/station/departures.js";
+import { departureOf, lineOf } from "../src/features/station/departures.js";
+import { stationFirstHtml } from "../src/features/station/first.js";
+import { departureRow } from "../src/features/station/departures-table.js";
 import { isReplacementBus, type TravelMode, type TravelModeInput, travelModeOf } from "../src/features/station/travel-mode.js";
 
 const r = (routeType: number | null, line: string | null = null, category: string | null = null): TravelModeInput => ({ routeType, line, category });
@@ -72,5 +74,30 @@ describe("a departure read from the answer", () => {
     const d = departureOf({ plannedAt: "2026-03-30T08:00:00Z", delayMin: 2.5, cancelled: "yes", realtime: true, noForecast: true, line: " RE 5 ", destination: " Köln ", platform: "  ", routeType: 2, category: "RE" });
     expect(d).toMatchObject({ aimed: new Date("2026-03-30T08:00:00Z"), delayMin: null, cancelled: false, live: true, noForecast: true, line: "RE 5", destination: "Köln", platform: null });
     expect(departureOf({ plannedAt: "2026-03-30T08:00:00Z", delayMin: 3, cancelled: true })).toMatchObject({ delayMin: 3, cancelled: true, live: false, noForecast: false, line: null });
+  });
+});
+
+describe("a long-distance train's name on a board", () => {
+  const train = { plannedAt: "2027-01-01T10:00:00Z", line: "47", routeType: 101, category: "ICE", trainNumber: "000377" };
+  const name = (o: Record<string, unknown>): string | null => lineOf(departureOf({ ...train, ...o })!);
+  it.each<[string, Record<string, unknown>, string | null]>([
+    ["its kind and its number, without the zeros it is filled up with", {}, "ICE 377"],
+    ["a line that says only a kind", { line: "ICE" }, "ICE 377"],
+    ["no line at all", { line: null }, "ICE 377"],
+    ["a line that says its kind and number itself", { line: "FLX10", category: "FLX", trainNumber: "1234" }, "FLX10"],
+    ["an answer without the kind, as the older API's", { category: null }, "47"],
+    ["an answer without the number", { trainNumber: null }, "47"],
+    ["a number of zeros alone", { trainNumber: "000" }, "47"],
+    ["a regional train, known by its line", { line: "RE5", routeType: 106, category: "RE" }, "RE5"],
+    ["a bus", { line: "42", routeType: 3, category: "Bus" }, "42"],
+  ])("%s", (_, o, want) => expect(name(o)).toBe(want));
+  it("the board's row writes it in place of the bare number", () => {
+    const row = (o: Record<string, unknown>): string => departureRow("de", departureOf({ ...train, destination: "Interlaken Ost", ...o })!, new Date(train.plannedAt));
+    expect(row({})).toContain("ICE 377");
+    expect(row({ category: null })).not.toContain("377");
+  });
+  it("the station's first block writes it too", () => {
+    const head = (o: Record<string, unknown>): string => stationFirstHtml("de", { slug: "x", ampel: null, stand: "", lifts: null, alerts: null, roads: { closures: 0, jams: 0, warnings: 0, roadworks: 0 }, roadsAhead: null, gap: false, departures: [departureOf({ ...train, ...o })!], hasPlatforms: false, cards: { board: "", lifts: "", alerts: "" }, lead: "" }, new Date(train.plannedAt));
+    expect([head({}).includes(">ICE 377<"), head({ category: null }).includes(">47<"), head({ category: null, line: " " }).includes(">–<")]).toEqual([true, true, true]);
   });
 });

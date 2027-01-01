@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { LIVE_LANGS as LANGS } from "../src/site/pages.js";
+import { type Lang, LIVE_LANGS as LANGS } from "../src/site/pages.js";
 import { BLOCKS_COPY, fill } from "../src/blocks/copy.js";
 import { all, text } from "@viafrei/design/testing";
 import { delayText, entryHtml, footnoteHtml, impactHtml } from "../src/features/situation/entry.js";
 import type { Situation } from "../src/features/situation/situation.js";
 import { sourceNames } from "../src/features/situation/sources.js";
 import { whenText } from "../src/features/situation/when.js";
-import { directionHtml, whereHtml } from "../src/features/situation/where.js";
+import { directionHtml, townHtml, whereHtml } from "../src/features/situation/where.js";
 import { snapshotOf } from "./api-mock.js";
 import AROUND_COPY from "../src/blocks/copy/motorway-around.json" with { type: "json" };
 import { junctionNameHtml } from "../src/blocks/junction-name.js";
@@ -86,6 +86,24 @@ describe("the shared entry from the API's road situation", () => {
   it("closed lanes of a total not given: the count alone", () => {
     const html = impactHtml("en", with_({ kind: "roadworks", blocked: false, lanes: { closed: 2, total: null } }));
     expect(all(html, "strong").map(text)).toEqual([fill(BLOCKS_COPY.en.entries.impact.lanes_closed_n, { n: 2 })]);
+  });
+
+  it("a situation on no junction is told in the municipality its point lies in, or near the nearest; its stretch's town goes before", () => {
+    const near = { name: "Ellrich", slug: "ellrich", inside: true };
+    const said = (lang: Lang, o: Partial<Situation>): string => whereHtml(lang, with_({ position: null, town: null, state: null, ...o })).replace(/<[^>]+>/gu, "");
+    expect([said("de", { nearMunicipality: near }), said("en", { nearMunicipality: near }), said("ru", { nearMunicipality: near })]).toEqual(["in Ellrich", "in Ellrich", fill(BLOCKS_COPY.ru.entries.where.in, { town: "Ellrich" })]);
+    expect([said("de", { nearMunicipality: { ...near, inside: false } }), said("en", { nearMunicipality: { ...near, inside: false } })]).toEqual(["bei Ellrich", "near Ellrich"]);
+    expect([said("en", { nearMunicipality: null }), said("en", {})]).toEqual(["", ""]);
+    expect(said("en", { town: { name: "Idstein", slug: null }, nearMunicipality: near })).toBe("near Idstein");
+    const a = all(townHtml("en", { nearMunicipality: near }), "a");
+    expect(a.map((x) => [x.attrs["href"], text(x)])).toEqual([["/en/place/ellrich", "Ellrich"]]);
+    expect([townHtml("en", { nearMunicipality: near }, false), townHtml("en", { nearMunicipality: { ...near, slug: null } })].map((h) => [all(h, "a").length, h.replace(/<[^>]+>/gu, "")])).toEqual([[0, "in Ellrich"], [0, "in Ellrich"]]);
+  });
+
+  it.each(LANGS)("%s: the two sentences name the place and differ", (lang) => {
+    const w = BLOCKS_COPY[lang].entries.where;
+    for (const s of [w.in, w.near]) expect(s).toContain("{town}");
+    expect(w.in).not.toBe(w.near);
   });
 
   it("says the proposed town and Land when the answer carries them", () => {

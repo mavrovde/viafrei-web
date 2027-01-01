@@ -42,9 +42,13 @@ describe("where a report is", () => {
     ["at one junction", at("AS Nord", "AS Nord "), "Nord"],
     ["at no junction, in a town", { ...at(null), town: { name: "Fulda" } }, "Fulda"],
     ["at neither", { ...at(null), town: null }, "A7"],
+    ["at neither, in a municipality", { ...at(null), town: null, nearMunicipality: { name: "Ellrich", slug: "ellrich", inside: true } }, "in Ellrich"],
+    ["at neither, near one", { ...at(null), town: null, nearMunicipality: { name: "Ellrich", slug: "ellrich", inside: false } }, "bei Ellrich"],
   ])("%s", (_, o, where) => {
     const html = first({ placed: [report("jams", o)] });
     expect(links(html).filter((x) => x.endsWith("#mwk-jams"))).toEqual([`${where} -> #mwk-jams`]);
+    // the place leads to the report's card alone: no link within the link
+    expect(html).not.toContain("/place/");
   });
 });
 

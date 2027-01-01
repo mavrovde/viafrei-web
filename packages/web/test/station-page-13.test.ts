@@ -23,7 +23,7 @@ import { SETTING_SPECS } from "../src/lib/settings.js";
 import { stationHeadOf } from "../src/features/station/name.js";
 import { resolveStationPageFromApi } from "../src/features/station/resolve.js";
 import { LIVE_LANGS as LANGS, type Lang } from "../src/site/pages.js";
-import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, type ApiMock, type MockReply } from "./api-mock.js";
+import { API_BASE, UNRECORDED, createApiMock, exampleOf, problem, snapshotOf, withAddedFields, type ApiMock, type MockReply } from "./api-mock.js";
 
 /** An around block's shape: the place cards' section. */
 const AREA_SHAPE = /^<section class="place" id="place-cards"/;
@@ -32,7 +32,8 @@ type Env = { data: unknown; meta: Record<string, unknown> & { generatedAt: strin
 const snap = (id: string): Env => {
   const s = snapshotOf<Env>(id);
   if (s === undefined) throw new Error(`no recorded ${id}`);
-  return s;
+  // how a unit is to be called, which the recording predates
+  return withAddedFields(id, s, ["StationFacility.label", "StationFacility.descriptionShown"]);
 };
 const ok = (body: unknown): MockReply => ({ status: 200, body });
 const NOW = new Date(snap("getStationPage").meta.generatedAt);
@@ -86,7 +87,7 @@ afterEach(() => {
   mocks = [];
 });
 const apiOf = (respond: Readonly<Record<string, (url: URL) => MockReply>> = {}) => {
-  const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), ...respond } });
+  const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys", "StationFacility.label", "StationFacility.descriptionShown"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), ...respond } });
   mocks.push(m);
   return { m, api: { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW } };
 };
@@ -268,7 +269,7 @@ describe("the station page from the API", () => {
     // the lifts: out of service, working, unknown, a shared name by its number; a translated page names a unit by the
     // tracks its German position names and never prints the operator's German reason (0.11.7's `placeOf`/`liftItem`)
     const f = snap("listStationFacilities") as Env & { data: Record<string, unknown> };
-    const base = { id: "x", kind: "escalator", position: "zu Gleis 1", sourceFamily: "kvb_aufzugsstoerung", equipmentNo: "011-51", stateExplanation: null, nameShared: false };
+    const base = { id: "x", kind: "escalator", position: "zu Gleis 1", sourceFamily: "db_fasta", equipmentNo: "011-51", stateExplanation: null, nameShared: false };
     const facilities = [
       { ...base, state: "inactive", stateExplanation: "under maintenance" },
       { ...base, state: "unknown", kind: "elevator" },
@@ -333,7 +334,7 @@ describe("the arrivals, around the station and its connections (the main app's c
   };
 
   it("writes the departures and the arrivals as the main app's two tabs, the arrivals with their origins under From", async () => {
-    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
+    const m = createApiMock({ fields: ["StopBoard.slug", "StopBoard.pageKeys", "StationFacility.label", "StationFacility.descriptionShown", "Departure.origin"], respond: { getStationPage: pageBy(() => pageOf()), listNearby: () => ok(nearby()), listStationDepartures: arrivalsOf } });
     mocks.push(m);
     const a = await resolveStationPageFromApi("de", "koeln-hbf", { cache: createApiCache({ baseUrl: API_BASE, fetchImpl: m.fetch, env: {} }), now: () => NOW });
     if (a.state !== "current") throw new Error(a.state);

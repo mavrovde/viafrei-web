@@ -65,7 +65,8 @@
     "where": {
       "between": "entre {a} y {b}",
       "at": "en {a}",
-      "near": "cerca de {town}"
+      "near": "cerca de {town}",
+      "in": "en {town}"
     },
     "dir": {
       "toward": "dirección {to}",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "En todas las autopistas",
       "link": "En todas las autopistas: velocidad, carril de emergencia, teléfonos de emergencia",
-      "speed": "En la autopista alemana no hay límite general de velocidad donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. Si circula más rápido, puede compartir la responsabilidad en caso de accidente. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Carril de emergencia: en cuanto el tráfico se ralentiza en una autopista o carretera interurbana con al menos dos carriles por sentido, deje libre un pasillo entre el carril de más a la izquierda y el de al lado, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
+      "speed": "Para turismos y motocicletas sin remolque no hay límite general de velocidad en la autopista alemana donde ninguna señal indique otra cosa; la velocidad recomendada es de 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Carril de emergencia: en cuanto los vehículos de una autopista o carretera interurbana con al menos dos carriles por sentido avancen solo a paso de peatón o estén parados, deje libre un pasillo entre el carril de más a la izquierda y el que está a su derecha, de inmediato, no cuando lleguen las luces azules. (§ 11 Abs. 2 StVO)",
       "numbers": "El 112 comunica con ambulancias y bomberos (en toda Europa) y el 110 con la policía, gratis desde cualquier red, con o sin saldo. (Notrufverordnung (NotrufV))",
       "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Prohibición de circulación para camiones",
-      "scope": "Los domingos y festivos, los camiones de más de 7,5 t y los camiones con remolque no pueden circular entre las 0:00 y las 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "Los domingos y festivos, entre las 0:00 y las 22:00, los camiones de más de 7,5 t y los camiones con remolque no pueden transportar mercancías con fines comerciales ni a cambio de pago; también están prohibidos los viajes en vacío correspondientes. (§ 30 Abs. 3 StVO)",
       "now": "Hoy ({why}) la prohibición rige hasta {t}.",
       "nowLands": "Hoy ({why}) la prohibición rige hasta {t}; a lo largo de esta autopista, solo en: {lands}.",
       "nextOne": "Próximo día de prohibición: {list}.",
@@ -1293,9 +1294,10 @@
     },
     "zone": {
       "head": "Zona de bajas emisiones",
-      "green": "{name}: zona de bajas emisiones; acceso solo con la etiqueta verde (grupo de emisiones 4).",
-      "plaque": "Se exige la etiqueta verde (grupo de emisiones 4). La expiden las oficinas de matriculación, TÜV/DEKRA/GTÜ/KÜS y los talleres autorizados al presentar el permiso de circulación (parte I).",
-      "excluded": "{name} tiene zona de bajas emisiones; no podemos transmitir sus datos. Sin etiqueta verde, mejor no entrar.",
+      "named": "{name}: zona de bajas emisiones.",
+      "sign": "Sus señales indican la etiqueta verde (grupo de emisiones 4).",
+      "plaque": "Por regla general, en la zona de bajas emisiones solo se puede entrar con la etiqueta verde en el parabrisas. Están exentos, entre otros, las motocicletas, los vehículos históricos con la matrícula correspondiente y los vehículos con matrícula E (E-Kennzeichen), distintivo E (E-Plakette) o una identificación que otro país expida específicamente para vehículos eléctricos. La etiqueta verde la expiden las oficinas de matriculación, TÜV/DEKRA/GTÜ/KÜS y los talleres autorizados.",
+      "excluded": "{name} tiene zona de bajas emisiones; no podemos transmitir sus datos.",
       "lifted": "{name}: la zona de bajas emisiones se suprimió el {d}; allí ya no hace falta ninguna etiqueta — decide la señalización en el lugar.",
       "reviewed": "Revisado el {d} · Información, no asesoramiento jurídico.",
       "ask": "¿Qué normas rigen en la zona de bajas emisiones de {place}?",

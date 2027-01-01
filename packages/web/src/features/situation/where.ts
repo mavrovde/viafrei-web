@@ -49,15 +49,25 @@ function endHtml(lang: Lang, x: End, numbered: boolean, junctionHref: JunctionHr
   return href === null ? named : `<a href="${esc(href)}">${named}</a>`;
 }
 
+/** The place a situation is told by: "near" the town of its stretch, else "in" the municipality its point lies in, or "near" the nearest; "" for none. `linked`: its name leads to its page. */
+export function townHtml(lang: Lang, s: Pick<Situation, "town" | "nearMunicipality">, linked = true): string {
+  const c = BLOCKS_COPY[lang].entries.where;
+  const near = s.nearMunicipality ?? null;
+  const town = s.town ?? near;
+  if (town === null) return "";
+  const name = nameHtml(town.name);
+  const named = town.slug === null || !linked ? name : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(town.slug)}">${name}</a>`;
+  return fillHtml(town === near && near.inside ? c.in : c.near, { town: named });
+}
+
 /** Line 1: where. */
 export function whereHtml(lang: Lang, s: Situation, junctionHref: JunctionHref | undefined = undefined): string {
   const c = BLOCKS_COPY[lang].entries;
   const { ends, numbered } = endsOf(s.position);
   const [a, b] = ends.map((x) => endHtml(lang, x, numbered, junctionHref));
   const head = a === undefined ? "" : b === undefined ? fillHtml(c.where.at, { a }) : fillHtml(c.where.between, { a, b });
-  const town = s.town === null || s.town === undefined ? "" : fillHtml(c.where.near, { town: s.town.slug === null ? nameHtml(s.town.name) : `<a href="/${lang}/${ROUTE_WORDS.place}/${esc(s.town.slug)}">${nameHtml(s.town.name)}</a>` });
   const land = s.state === null || s.state === undefined ? "" : esc((c.lands as Readonly<Record<string, string>>)[s.state] ?? "");
-  return [head, placeHtml(lang, s), town, land].filter((x) => x !== "").join(" · ");
+  return [head, placeHtml(lang, s), townHtml(lang, s), land].filter((x) => x !== "").join(" · ");
 }
 
 /** Line 2: which direction; the destination is the publisher's place name, marked as a name. */

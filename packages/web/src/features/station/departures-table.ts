@@ -10,7 +10,7 @@ import { TAGS } from "../../lib/dates.js";
 import { dateTimeFormat } from "../../lib/intl-formats.js";
 import { isSpace, runStart } from "../../lib/text-scan.js";
 import type { Lang } from "../../site/pages.js";
-import type { Departure } from "./departures.js";
+import { type Departure, lineOf } from "./departures.js";
 import { lineBadge, signedLine } from "./line-badge.js";
 import { TRAVEL_MODES, type TravelMode } from "./travel-mode.js";
 
@@ -108,7 +108,8 @@ type BoardTableOptions = {
 /** One row of the board; `place` words the place column as the station display says it; `signed` the line as its sign reads (`signedLine`). */
 export function departureRow(lang: Lang, d: Departure, now: Date, place: BoardTableOptions["place"] = null, signed = false): string {
   const s = BLOCKS_COPY[lang].place.stations;
-  const line = d.line === null ? "–" : lineBadge(signed ? signedLine(lang, d.line, d.travel) : d.line, d.travel, d.colour ?? null);
+  const name = lineOf(d);
+  const line = name === null ? "–" : lineBadge(signed ? signedLine(lang, name, d.travel) : name, d.travel, d.colour ?? null);
   const pf = d.platform ?? "";
   const sev = d.travel === "sev" ? `<span class="pcard__sevline">${sevBadge(lang)}${pf === "" ? ` ${esc(s.replacementStop)}` : ""}</span>` : "";
   const dest = d.destination === null ? null : destinationShown(d.destination);

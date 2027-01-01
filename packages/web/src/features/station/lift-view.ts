@@ -1,7 +1,6 @@
 /** What the card of the lifts says, as data: each unit's place, state and reason, and which units stand open. */
 import { BLOCKS_COPY, fill } from "../../blocks/copy.js";
 import { showsOriginal } from "../../i18n/original.js";
-import { isKvbUnit, kvbUnitLabel } from "../../lib/kvb-units.js";
 import { str } from "../../shared/json.js";
 import { type ForeignText, foreignWords, translationOf } from "../../shared/translation.js";
 import type { Lang } from "../../site/pages.js";
@@ -24,33 +23,60 @@ function foreignOf(lang: Lang, original: string, translation: unknown): LiftWord
   return foreignWords(lang, foreign) === null ? null : { foreign };
 }
 
+/** One way to tell a unit: where it is, in its publisher's words with the answer's translation of them, or its number. */
+type UnitName = { readonly place: string; readonly translation: unknown } | { readonly number: string };
+
 /**
- * Where a unit is: the publisher's German words on the German page (never KVB's: its tracks, else its number); on every
- * other page the translation of those words, else its tracks (or its number). #1147b, #487: a Köln Stadtbahn unit is
- * said by its Kennung (stop area and unit, "011-51"), never by KVB's own description (its marks condition: the publisher
- * is named by its credit line alone).
+ * The names of a lift or an escalator (`StationFacility`) from its own row, the best first. A source whose terms ask
+ * that its description is not shown (`descriptionShown` false) is told by its label. Every other unit is told by where
+ * it is: `place`, which leaves out the unit's kind and number, else the whole `position`, which an answer without
+ * `place` (viafrei-api before 2.42) gives alone; then by its number, which goes first where the answer itself says that
+ * another unit of the station has its position too.
  */
-function liftPlaceOf(lang: Lang, x: Row): LiftWords | null {
-  const l = BLOCKS_COPY[lang].station.live;
-  const kvb = isKvbUnit(str(x["sourceFamily"]));
-  const position = str(x["position"]);
-  const no = kvb ? (kvbUnitLabel(str(x["id"]) ?? "", position) ?? str(x["equipmentNo"])) : str(x["equipmentNo"]);
-  const number = no === null ? null : fill(l.liftNumber, { n: no });
-  // a position another unit of the station has too tells no unit from the other
-  const own = x["nameShared"] === true ? null : position;
-  const words = (text: string | null): LiftWords | null => (text === null ? null : { text });
-  if (showsOriginal(lang) && !kvb) return words(own ?? number ?? position);
-  const tracks = own === null ? [] : liftTracks(own);
-  return (kvb || own === null ? null : foreignOf(lang, own, x["positionTranslation"])) ?? words(tracks.length > 0 ? fill(l.liftPlatform, { p: tracks.join("/") }) : number);
+function unitNamesOf(x: Row): readonly UnitName[] {
+  const placed = (place: string | null, translation: unknown): readonly UnitName[] => (place === null ? [] : [{ place, translation }]);
+  const numbered = (number: string | null): readonly UnitName[] => (number === null ? [] : [{ number }]);
+  const number = numbered(str(x["equipmentNo"]));
+  if (x["descriptionShown"] === false) return [...numbered(str(x["label"])), ...number];
+  const position = placed(str(x["position"]), x["positionTranslation"]);
+  const place = placed(str(x["place"]), x["placeTranslation"]);
+  // a position that says no more than the kind and the number gives no place, and is none itself
+  const places = "place" in x ? (place.length === 0 ? [] : [...place, ...position]) : position;
+  return x["nameShared"] === true ? [...number, ...places] : [...places, ...number];
 }
 
-/** One unit of the answer; its reason only while it is out of service. */
-export function liftRowOf(lang: Lang, x: Row): LiftRow {
-  const said = str(x["state"]);
-  const state = said === "inactive" || said === "active" ? said : "unknown";
-  const why = state === "inactive" ? str(x["stateExplanation"]) : null;
-  const reason = why === null ? null : showsOriginal(lang) ? { text: why } : foreignOf(lang, why, x["stateExplanationTranslation"]);
-  return { kind: str(x["kind"]) ?? "other", state, place: liftPlaceOf(lang, x), reason };
+/**
+ * The name of each unit of one answer: the first of its names (`unitNamesOf`) that no other unit there can read too, so
+ * two lifts to one platform are told by their whole positions, or else by their numbers; its first name where every one
+ * is shared. `read` prints a name, null when it cannot be told; `said` is what a reader has of it.
+ */
+export function namesApart<W>(rows: readonly Row[], read: (n: UnitName) => W | null, said: (w: W, x: Row) => string): readonly (W | null)[] {
+  const named = rows.map((x) => unitNamesOf(x).map(read).filter((w) => w !== null).map((w) => ({ w, said: said(w, x) })));
+  const units = new Map<string, number>();
+  for (const names of named) for (const t of new Set(names.map((n) => n.said))) units.set(t, (units.get(t) ?? 0) + 1);
+  return named.map((names) => (names.find((n) => units.get(n.said) === 1) ?? names[0])?.w ?? null);
+}
+
+/** A unit's name: its publisher's words on the German page, their translation on every other, or else its tracks; its number. */
+function nameWords(lang: Lang, n: UnitName): LiftWords | null {
+  const l = BLOCKS_COPY[lang].station.live;
+  if ("number" in n) return { text: fill(l.liftNumber, { n: n.number }) };
+  if (showsOriginal(lang)) return { text: n.place };
+  const tracks = liftTracks(n.place);
+  return foreignOf(lang, n.place, n.translation) ?? (tracks.length > 0 ? { text: fill(l.liftPlatform, { p: tracks.join("/") }) } : null);
+}
+
+/** The units of one answer, each told apart from the others of its kind; a reason only while it is out of service. */
+export function liftRowsOf(lang: Lang, rows: readonly Row[]): readonly LiftRow[] {
+  const kindOf = (x: Row): string => str(x["kind"]) ?? "other";
+  const places = namesApart(rows, (n) => nameWords(lang, n), (w, x) => `${kindOf(x)} ${"text" in w ? w.text : String(foreignWords(lang, w.foreign))}`);
+  return rows.map((x, i) => {
+    const said = str(x["state"]);
+    const state = said === "inactive" || said === "active" ? said : "unknown";
+    const why = state === "inactive" ? str(x["stateExplanation"]) : null;
+    const reason = why === null ? null : showsOriginal(lang) ? { text: why } : foreignOf(lang, why, x["stateExplanationTranslation"]);
+    return { kind: kindOf(x), state, place: places[i] ?? null, reason };
+  });
 }
 
 /**

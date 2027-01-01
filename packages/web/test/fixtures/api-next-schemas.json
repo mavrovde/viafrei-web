@@ -7767,6 +7767,85 @@
    ],
    "type": "object"
   },
+  "StationFacility": {
+   "additionalProperties": false,
+   "properties": {
+    "descriptionShown": {
+     "type": "boolean"
+    },
+    "equipmentNo": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "id": {
+     "type": "string"
+    },
+    "kind": {
+     "type": "string"
+    },
+    "label": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "nameShared": {
+     "type": "boolean"
+    },
+    "place": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "placeTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    },
+    "position": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "positionSourceFamily": {
+     "type": "string"
+    },
+    "positionTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    },
+    "sourceFamily": {
+     "type": "string"
+    },
+    "state": {
+     "type": "string"
+    },
+    "stateExplanation": {
+     "type": [
+      "string",
+      "null"
+     ]
+    },
+    "stateExplanationTranslation": {
+     "$ref": "#/components/schemas/MessageTranslation"
+    }
+   },
+   "required": [
+    "id",
+    "kind",
+    "position",
+    "place",
+    "state",
+    "sourceFamily",
+    "equipmentNo",
+    "stateExplanation",
+    "nameShared",
+    "label",
+    "descriptionShown"
+   ],
+   "type": "object"
+  },
   "StationStaff": {
    "additionalProperties": false,
    "properties": {

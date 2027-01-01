@@ -10,7 +10,7 @@ import { isQuiet, type Reports, reportsText } from "../../blocks/quiet.js";
 import { arr, int, isObj, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { type BoardFilter, boardHref, NO_FILTER } from "./board-filter.js";
-import type { Departure } from "./departures.js";
+import { type Departure, lineOf } from "./departures.js";
 import { departureWhenHtml } from "./departures-table.js";
 
 type Row = Readonly<Record<string, unknown>>;
@@ -110,7 +110,7 @@ function statusHtml(lang: Lang, x: StationFirstInput, a: Row): string {
 function departureItems(lang: Lang, deps: readonly Departure[], now: Date): readonly TopItem[] {
   return deps.map((d) => ({
     severity: "info",
-    what: raw(esc(d.line === null || d.line.trim() === "" ? "–" : d.line.trim())),
+    what: raw(esc((lineOf(d) ?? "").trim() || "–")),
     where: raw(`<span translate="no">${esc(d.destination ?? "–")}</span>`),
     when: raw(departureWhenHtml(lang, d, now)),
   }));

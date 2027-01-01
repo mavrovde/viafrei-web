@@ -73,7 +73,8 @@
     "where": {
       "between": "medzi {a} a {b}",
       "at": "pri {a}",
-      "near": "pri obci {town}"
+      "near": "pri obci {town}",
+      "in": "v obci {town}"
     },
     "dir": {
       "toward": "smer {to}",
@@ -495,8 +496,8 @@
     "rules": {
       "head": "Na každej diaľnici",
       "link": "Na každej diaľnici: rýchlosť, záchranárska ulička, tiesňové čísla",
-      "speed": "Na nemeckých diaľniciach nie je všeobecné obmedzenie rýchlosti tam, kde značka neurčuje inak; odporúčaná rýchlosť je 130 km/h. Kto jazdí rýchlejšie, môže pri nehode niesť spoluzodpovednosť. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Záchranárska ulička: len čo sa premávka na diaľnici alebo ceste mimo obce s aspoň dvoma pruhmi v jednom smere spomalí, nechajte voľný priestor medzi úplne ľavým pruhom a pruhom vedľa neho – hneď, nie až keď prídu modré majáky. (§ 11 Abs. 2 StVO)",
+      "speed": "Pre osobné autá a motocykle bez prívesu nie je na nemeckých diaľniciach všeobecné obmedzenie rýchlosti tam, kde značka neurčuje inak; odporúčaná rýchlosť je 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Záchranárska ulička: len čo vozidlá na diaľnici alebo ceste mimo obce s aspoň dvoma pruhmi v jednom smere idú už iba krokom alebo stoja, nechajte voľný priestor medzi úplne ľavým pruhom a pruhom vpravo od neho – hneď, nie až keď prídu modré majáky. (§ 11 Abs. 2 StVO)",
       "numbers": "112 spojí so záchrannou službou a hasičmi (v celej Európe), 110 s políciou – zadarmo z každej siete, aj bez kreditu. (Notrufverordnung (NotrufV))",
       "reviewed": "Overené {d} · Informatívne, nie právne poradenstvo."
     },
@@ -775,7 +776,7 @@
     },
     "ban": {
       "head": "Zákaz jazdy nákladných vozidiel",
-      "scope": "V nedeľu a vo sviatok nesmú nákladné vozidlá nad 7,5 t a nákladné vozidlá s prívesom jazdiť od 0:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "V nedeľu a vo sviatok nesmú nákladné vozidlá nad 7,5 t a nákladné vozidlá s prívesom od 0:00 do 22:00 prepravovať tovar podnikateľsky ani za odplatu; zakázané sú aj súvisiace jazdy bez nákladu. (§ 30 Abs. 3 StVO)",
       "now": "Dnes ({why}) platí zákaz do {t}.",
       "nowLands": "Dnes ({why}) platí zákaz do {t} – na tejto diaľnici len v týchto krajinách: {lands}.",
       "nextOne": "Najbližší deň zákazu: {list}.",
@@ -1367,9 +1368,10 @@
     },
     "zone": {
       "head": "Nízkoemisná zóna",
-      "green": "{name}: nízkoemisná zóna – vjazd len so zelenou plaketou (emisná skupina 4).",
-      "plaque": "Potrebná je zelená plaketa (emisná skupina 4). Vydávajú ju registračné miesta vozidiel, TÜV/DEKRA/GTÜ/KÜS a autorizované servisy po predložení osvedčenia o evidencii vozidla (časť I).",
-      "excluded": "{name} má nízkoemisnú zónu; jej dáta nesmieme odovzdávať. Bez zelenej plakety tam radšej nevchádzajte.",
+      "named": "{name}: nízkoemisná zóna.",
+      "sign": "Na značkách je uvedená zelená plaketa (emisná skupina 4).",
+      "plaque": "Do nízkoemisnej zóny sa spravidla smie vojsť len so zelenou plaketou na čelnom skle. Výnimku majú okrem iných motocykle, historické vozidlá s príslušným evidenčným číslom a vozidlá so značkou E (E-Kennzeichen), nálepkou E (E-Plakette) alebo s označením, ktoré iný štát vydáva osobitne pre elektromobily. Zelenú plaketu vydávajú registračné miesta vozidiel, TÜV/DEKRA/GTÜ/KÜS a autorizované servisy.",
+      "excluded": "{name} má nízkoemisnú zónu; jej dáta nesmieme odovzdávať.",
       "lifted": "{name}: nízkoemisná zóna bola zrušená {d}; plaketa tam už nie je potrebná — rozhoduje dopravné značenie na mieste.",
       "reviewed": "Overené {d} · Informatívne, nie právne poradenstvo.",
       "ask": "Aké pravidlá platia v nízkoemisnej zóne v lokalite {place}?",

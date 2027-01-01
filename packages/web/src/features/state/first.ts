@@ -48,8 +48,8 @@ export function topReports(reads: Pick<StateReads, "roads" | "jams">, now: Date)
   };
 }
 
-/** The motorway, linked, and between which junctions. */
-const whereOf = (lang: Lang, s: Report): string => link(motorwayPath(lang, s.road), s.road) + (s.stretch === null ? "" : ` · ${nameHtml(s.stretch)}`);
+/** The motorway, linked, and between which junctions, or else in or near which town. */
+const whereOf = (lang: Lang, s: Report): string => [link(motorwayPath(lang, s.road), s.road), s.stretch === null ? s.town(lang) : nameHtml(s.stretch)].filter((x) => x !== "").join(" · ");
 const sinceHtml = (lang: Lang, s: Report, now: Date): ReturnType<typeof raw> | null => (s.since === null || s.since > now ? null : raw(esc(fill(PAGE_HEAD_COPY[lang].since, { t: berlinWhen(lang, s.since, now) }))));
 
 /** How many motorways each sentence of the lead names, those with the most first. */

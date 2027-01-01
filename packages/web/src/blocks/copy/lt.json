@@ -73,7 +73,8 @@
     "where": {
       "between": "tarp {a} ir {b}",
       "at": "prie {a}",
-      "near": "prie {town}"
+      "near": "prie {town}",
+      "in": "vietovėje {town}"
     },
     "dir": {
       "toward": "kryptis {to}",
@@ -495,8 +496,8 @@
     "rules": {
       "head": "Kiekviename greitkelyje",
       "link": "Kiekvienoje automagistralėje: greitis, gelbėtojų koridorius, pagalbos numeriai",
-      "speed": "Greitkelyje nėra bendro greičio apribojimo, kur ženklas nenurodo kitaip; rekomenduojamas greitis – 130 km/h. Važiuojant greičiau, per avariją galite prisiimti dalį atsakomybės. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Gelbėjimo koridorius: kai tik eismas sulėtėja greitkelyje ar užmiesčio kelyje su bent dviem eismo juostomis viena kryptimi, palikite laisvą koridorių tarp kairiausios juostos ir šalia jos esančios — iš karto, o ne tik atvykus švyturėliams. (§ 11 Abs. 2 StVO)",
+      "speed": "Lengviesiems automobiliams ir motociklams be priekabos greitkelyje nėra bendro greičio apribojimo, kur ženklas nenurodo kitaip; rekomenduojamas greitis – 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Gelbėjimo koridorius: kai tik transporto priemonės greitkelyje ar užmiesčio kelyje su bent dviem eismo juostomis viena kryptimi važiuoja tik pėsčiojo greičiu arba stovi, palikite laisvą koridorių tarp kairiausios juostos ir jai iš dešinės esančios — iš karto, o ne tik atvykus švyturėliams. (§ 11 Abs. 2 StVO)",
       "numbers": "112 – greitoji pagalba ir ugniagesiai (visoje Europoje), 110 – policija — nemokamai iš bet kurio tinklo, su sąskaitos likučiu ar be jo. (Notrufverordnung (NotrufV))",
       "reviewed": "Peržiūrėta {d} · Informacija, o ne teisinė konsultacija."
     },
@@ -775,7 +776,7 @@
     },
     "ban": {
       "head": "Sunkvežimių eismo draudimas",
-      "scope": "Sekmadieniais ir šventinėmis dienomis sunkvežimiams virš 7,5 t ir sunkvežimiams su priekabomis važiuoti draudžiama nuo 00:00 iki 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "Sekmadieniais ir šventinėmis dienomis nuo 00:00 iki 22:00 sunkvežimiams virš 7,5 t ir sunkvežimiams su priekabomis draudžiama vežti krovinius verslo tikslais ar už atlygį; draudžiami ir su tuo susiję reisai be krovinio. (§ 30 Abs. 3 StVO)",
       "now": "Šiandien ({why}) draudimas galioja iki {t}.",
       "nowLands": "Šiandien ({why}) draudimas galioja iki {t} – palei šį greitkelį tik: {lands}.",
       "nextOne": "Kita draudimo diena: {list}.",
@@ -1367,9 +1368,10 @@
     },
     "zone": {
       "head": "Mažos taršos zona",
-      "green": "{name}: mažos taršos zona — įvažiuoti tik su žaliu ženkleliu (taršos grupė 4).",
-      "plaque": "Būtinas žalias ženklelis (taršos grupė 4). Jį išduoda transporto priemonių registracijos įstaigos, TÜV/DEKRA/GTÜ/KÜS ir įgaliotos dirbtuvės, pateikus registracijos liudijimą (I dalis).",
-      "excluded": "{name} turi mažos taršos zoną; jos duomenų perduoti negalime. Be žalio ženklelio geriau neįvažiuokite.",
+      "named": "{name}: mažos taršos zona.",
+      "sign": "Ženkluose nurodytas žalias ženklelis (taršos grupė 4).",
+      "plaque": "Į mažos taršos zoną paprastai galima įvažiuoti tik su žaliu ženkleliu ant priekinio stiklo. Išimtys, be kita ko, taikomos motociklams, istorinėms transporto priemonėms su atitinkamu numeriu ir transporto priemonėms su E numeriu (E-Kennzeichen), E lipduku (E-Plakette) arba ženklu, kurį kita valstybė išduoda specialiai elektromobiliams. Žalią ženklelį išduoda transporto priemonių registracijos įstaigos, TÜV/DEKRA/GTÜ/KÜS ir įgaliotos dirbtuvės.",
+      "excluded": "{name} turi mažos taršos zoną; jos duomenų perduoti negalime.",
       "lifted": "{name}: mažos taršos zona panaikinta {d}; ženklelio ten nebereikia — lemia ženklai vietoje.",
       "reviewed": "Peržiūrėta {d} · Informacija, o ne teisinė konsultacija.",
       "ask": "Kokios taisyklės galioja mažos taršos zonoje vietovėje {place}?",

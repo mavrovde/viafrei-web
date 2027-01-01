@@ -675,6 +675,23 @@ describe("the Land page's orders and its parts left out (SYNTHETIC rows)", () =>
     expect(head.replace(/<[^>]+>/gu, " ")).not.toMatch(/\d+ min\b/u);
   });
 
+  it("a jam on no stretch says its municipality in the first block, linked where it has a page; none when the answer names none", () => {
+    const near = { id: "16062008", name: "Ellrich", slug: "ellrich", district: "Nordhausen", inside: true, distanceM: 0 };
+    const jam = { id: "j", kind: "jam", road: "A1", sourceFamily: "autobahn", headline: "Stau", validity: { from: null }, lengthM: 900, position: null };
+    const where = (o: Record<string, unknown>) => {
+      const roads = roadsBody();
+      const head = stateFirstHtml("de", "05", reads({ roads: blockOf({ ...roads, data: { ...(roads.data as Record<string, unknown>), situations: [] } }), jams: blockOf({ ...jamsOf(), data: { situations: [{ ...jam, ...o }] } }) }), NOW);
+      const row = all(head, "li").find((x) => text(x).includes("A1") && text(x).includes("Stau"));
+      if (row === undefined) throw new Error("no row of the jam");
+      return [/A1(?: · .*Ellrich)?/u.exec(text(row))?.[0], all(head, "a").filter((x) => x.attrs["href"] === "/de/place/ellrich").length];
+    };
+    expect(where({ nearMunicipality: near })).toEqual(["A1 · in Ellrich", 1]);
+    expect(where({ nearMunicipality: { ...near, slug: null, inside: false } })).toEqual(["A1 · bei Ellrich", 0]);
+    expect(where({})).toEqual(["A1", 0]);
+    // a stretch goes before it
+    expect(where({ nearMunicipality: near, position: { junctionFrom: "AS Nord", junctionTo: null } })).toEqual(["A1", 0]);
+  });
+
   it("the motorways: most closures first, then jams, then all reports, then the road; roads without a report left out", () => {
     const road = (r: string, closures: number, jams: number, warnings: number) => ({ road: r, closures, jams, warnings, roadworks: 0 });
     const body = roadsBody();

@@ -65,7 +65,8 @@
     "where": {
       "between": "{a} ile {b} arası",
       "at": "{a} yakınında",
-      "near": "{town} yakınında"
+      "near": "{town} yakınında",
+      "in": "{town} içinde"
     },
     "dir": {
       "toward": "{to} yönü",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "Her otoyolda",
       "link": "Her otoyolda: hız, kurtarma koridoru, acil durum numaraları",
-      "speed": "Otoyollarda bir tabela aksini belirtmedikçe genel hız sınırı yoktur; tavsiye edilen hız 130 km/s'tir. Daha hızlı gidenler bir kazada kusura ortak olabilir. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Kurtarma şeridi: Her yönde en az iki şeridi olan bir otoyolda veya şehir dışı yolda trafik yavaşlar yavaşlamaz, en soldaki şerit ile yanındaki şerit arasında bir geçit boş bırakılır – hemen, mavi ışıklar gelince değil. (§ 11 Abs. 2 StVO)",
+      "speed": "Römorksuz otomobiller ve motosikletler için otoyollarda, bir tabela aksini belirtmedikçe genel hız sınırı yoktur; tavsiye edilen hız 130 km/s'tir. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Kurtarma şeridi: Her yönde en az iki şeridi olan bir otoyolda veya şehir dışı yolda araçlar yalnızca yürüyüş hızıyla ilerlemeye başlar başlamaz veya durur durmaz, en soldaki şerit ile onun sağındaki şerit arasında bir geçit boş bırakılır – hemen, mavi ışıklar gelince değil. (§ 11 Abs. 2 StVO)",
       "numbers": "112 ambulans ve itfaiyeyi (tüm Avrupa'da), 110 polisi arar – her şebekeden ücretsiz, kontörsüz bile. (Notrufverordnung (NotrufV))",
       "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Kamyon trafik yasağı",
-      "scope": "Pazar günleri ve resmî tatillerde saat 0 ile 22 arasında 7,5 tonun üzerindeki kamyonlar ile römorklu kamyonlar yola çıkamaz. (§ 30 Abs. 3 StVO)",
+      "scope": "Pazar günleri ve resmî tatillerde saat 0 ile 22 arasında 7,5 tonun üzerindeki kamyonlar ile römorklu kamyonlar iş amacıyla veya ücret karşılığında yük taşıyamaz; buna ait boş seferler de yasaktır. (§ 30 Abs. 3 StVO)",
       "now": "Bugün ({why}) yasak saat {t}'e kadar geçerli.",
       "nowLands": "Bugün ({why}) yasak saat {t}'e kadar geçerli – bu otoyolda yalnızca şu eyaletlerde: {lands}.",
       "nextOne": "Bir sonraki yasak günü: {list}.",
@@ -1292,9 +1293,10 @@
     },
     "zone": {
       "head": "Düşük emisyon bölgesi",
-      "green": "{name}: düşük emisyon bölgesi — giriş yalnızca yeşil etiketle (emisyon grubu 4).",
-      "plaque": "Yeşil etiket zorunludur (emisyon grubu 4). Araç tescil daireleri, TÜV/DEKRA/GTÜ/KÜS ve yetkili servisler, araç tescil belgesi (bölüm I) gösterildiğinde verir.",
-      "excluded": "{name} bir düşük emisyon bölgesine sahip; bölgenin verilerini aktaramıyoruz. Yeşil etiket olmadan girmemeniz daha iyi olur.",
+      "named": "{name}: düşük emisyon bölgesi.",
+      "sign": "Levhalarında yeşil etiket (emisyon grubu 4) gösterilir.",
+      "plaque": "Düşük emisyon bölgesine kural olarak yalnızca ön camında yeşil etiket bulunan araçlar girebilir. Diğerlerinin yanı sıra motosikletler, buna uygun plakası olan klasik araçlar ve E plakası (E-Kennzeichen), E etiketi (E-Plakette) veya başka bir devletin özel olarak elektrikli araçlar için verdiği bir işaret bulunan araçlar muaftır. Yeşil etiketi araç tescil daireleri, TÜV/DEKRA/GTÜ/KÜS ve yetkili servisler verir.",
+      "excluded": "{name} bir düşük emisyon bölgesine sahip; bölgenin verilerini aktaramıyoruz.",
       "lifted": "{name}: düşük emisyon bölgesi {d} tarihinde kaldırıldı; orada artık etiket gerekmiyor — yerindeki trafik işaretleri belirleyicidir.",
       "reviewed": "{d} tarihinde kontrol edildi · Bilgi amaçlıdır, hukuki danışmanlık değildir.",
       "ask": "{place} düşük emisyon bölgesinde hangi kurallar geçerli?",

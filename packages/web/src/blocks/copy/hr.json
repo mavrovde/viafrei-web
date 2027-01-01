@@ -69,7 +69,8 @@
     "where": {
       "between": "između {a} i {b}",
       "at": "kod {a}",
-      "near": "kod mjesta {town}"
+      "near": "kod mjesta {town}",
+      "in": "u mjestu {town}"
     },
     "dir": {
       "toward": "smjer {to}",
@@ -483,8 +484,8 @@
     "rules": {
       "head": "Na svakoj autocesti",
       "link": "Na svakoj autocesti: brzina, prolaz za hitne službe, brojevi za hitne slučajeve",
-      "speed": "Na autocesti nema općeg ograničenja brzine ondje gdje znak ne određuje drukčije; preporučena brzina je 130 km/h. Tko vozi brže, može u nesreći snositi dio odgovornosti. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Koridor za interventna vozila: čim se promet uspori na autocesti ili izvangradskoj cesti s najmanje dvije trake po smjeru, ostavite slobodan prolaz između krajnje lijeve trake i one do nje — odmah, a ne tek kad stignu plava svjetla. (§ 11 Abs. 2 StVO)",
+      "speed": "Za osobne automobile i motocikle bez prikolice na autocesti nema općeg ograničenja brzine ondje gdje znak ne određuje drukčije; preporučena brzina je 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Koridor za interventna vozila: čim se vozila na autocesti ili izvangradskoj cesti s najmanje dvije trake po smjeru kreću samo brzinom hoda ili stoje, ostavite slobodan prolaz između krajnje lijeve trake i one desno od nje — odmah, a ne tek kad stignu plava svjetla. (§ 11 Abs. 2 StVO)",
       "numbers": "112 poziva hitnu pomoć i vatrogasce (u cijeloj Europi), 110 policiju — besplatno iz svake mreže, i bez kredita. (Notrufverordnung (NotrufV))",
       "reviewed": "Provjereno {d} · Informativno, nije pravni savjet."
     },
@@ -756,7 +757,7 @@
     },
     "ban": {
       "head": "Zabrana vožnje za kamione",
-      "scope": "Nedjeljom i blagdanom kamioni teži od 7,5 t i kamioni s prikolicom ne smiju voziti od 00:00 do 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "Nedjeljom i blagdanom od 00:00 do 22:00 kamioni teži od 7,5 t i kamioni s prikolicom ne smiju prevoziti robu u poslovne svrhe ni uz naplatu; zabranjene su i pripadajuće vožnje bez tereta. (§ 30 Abs. 3 StVO)",
       "now": "Danas ({why}) zabrana vrijedi do {t}.",
       "nowLands": "Danas ({why}) zabrana vrijedi do {t} – uz ovu autocestu samo u: {lands}.",
       "nextOne": "Sljedeći dan zabrane: {list}.",
@@ -1332,9 +1333,10 @@
     },
     "zone": {
       "head": "Ekološka zona",
-      "green": "{name}: ekološka zona — ulazak samo sa zelenom naljepnicom (skupina emisija 4).",
-      "plaque": "Potrebna je zelena naljepnica (skupina emisija 4). Izdaju je uredi za registraciju vozila, TÜV/DEKRA/GTÜ/KÜS i ovlaštene radionice uz predočenje prometne dozvole (dio I).",
-      "excluded": "{name} ima ekološku zonu; njezine podatke ne smijemo prosljeđivati. Bez zelene naljepnice radije ne ulazite.",
+      "named": "{name}: ekološka zona.",
+      "sign": "Na znakovima je navedena zelena naljepnica (skupina emisija 4).",
+      "plaque": "U ekološku zonu u pravilu se smije ući samo sa zelenom naljepnicom na vjetrobranskom staklu. Izuzeti su, među ostalim, motocikli, povijesna vozila s odgovarajućom registarskom oznakom i vozila s E-tablicom (E-Kennzeichen), E-naljepnicom (E-Plakette) ili oznakom koju druga država izdaje posebno za električna vozila. Zelenu naljepnicu izdaju uredi za registraciju vozila, TÜV/DEKRA/GTÜ/KÜS i ovlaštene radionice.",
+      "excluded": "{name} ima ekološku zonu; njezine podatke ne smijemo prosljeđivati.",
       "lifted": "{name}: ekološka zona ukinuta je {d}; naljepnica ondje više nije potrebna — odlučuje signalizacija na licu mjesta.",
       "reviewed": "Provjereno {d} · Informativno, nije pravni savjet.",
       "ask": "Koja pravila vrijede za ekološku zonu u mjestu {place}?",

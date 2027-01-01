@@ -65,7 +65,8 @@
     "where": {
       "between": "entre {a} e {b}",
       "at": "em {a}",
-      "near": "perto de {town}"
+      "near": "perto de {town}",
+      "in": "em {town}"
     },
     "dir": {
       "toward": "sentido {to}",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "Em todas as autoestradas",
       "link": "Em todas as autoestradas: velocidade, corredor de emergência, números de emergência",
-      "speed": "Na autoestrada não há limite geral de velocidade onde nenhum sinal indique outra coisa; a velocidade recomendada é de 130 km/h. Quem circular mais depressa pode ser corresponsável num acidente. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Corredor de emergência: assim que o trânsito abrandar numa autoestrada ou estrada fora de localidades com pelo menos duas vias por sentido, deve deixar-se um corredor livre entre a via mais à esquerda e a que fica ao lado — de imediato, não só quando chegarem as luzes azuis. (§ 11 Abs. 2 StVO)",
+      "speed": "Para automóveis ligeiros e motociclos sem reboque não há limite geral de velocidade na autoestrada onde nenhum sinal indique outra coisa; a velocidade recomendada é de 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Corredor de emergência: assim que os veículos numa autoestrada ou estrada fora de localidades com pelo menos duas vias por sentido circulem apenas a passo ou estejam parados, deve deixar-se um corredor livre entre a via mais à esquerda e a que fica à sua direita — de imediato, não só quando chegarem as luzes azuis. (§ 11 Abs. 2 StVO)",
       "numbers": "O 112 chama a emergência médica e os bombeiros (em toda a Europa), o 110 a polícia — gratuito a partir de qualquer rede, mesmo sem saldo. (Notrufverordnung (NotrufV))",
       "reviewed": "Revisto em {d} · Informativo, não constitui aconselhamento jurídico."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Proibição de circulação de pesados",
-      "scope": "Aos domingos e feriados, os pesados com mais de 7,5 t e os pesados com reboque não podem circular entre as 0:00 e as 22:00. (§ 30 Abs. 3 StVO)",
+      "scope": "Aos domingos e feriados, entre as 0:00 e as 22:00, os pesados com mais de 7,5 t e os pesados com reboque não podem transportar mercadorias a título comercial ou mediante pagamento; também são proibidas as respetivas viagens em vazio. (§ 30 Abs. 3 StVO)",
       "now": "Hoje ({why}) a proibição aplica-se até às {t}.",
       "nowLands": "Hoje ({why}) a proibição aplica-se até às {t} – ao longo desta autoestrada só em: {lands}.",
       "nextOne": "Próximo dia de proibição: {list}.",
@@ -1293,9 +1294,10 @@
     },
     "zone": {
       "head": "Zona de emissões reduzidas",
-      "green": "{name}: zona de emissões reduzidas — entrada apenas com o dístico verde (grupo de emissões 4).",
-      "plaque": "É obrigatório o dístico verde (grupo de emissões 4). É emitido pelos serviços de registo de veículos, TÜV/DEKRA/GTÜ/KÜS e oficinas autorizadas mediante apresentação do certificado de matrícula (parte I).",
-      "excluded": "{name} tem uma zona de emissões reduzidas; não podemos transmitir os seus dados. Sem dístico verde, é melhor não entrar.",
+      "named": "{name}: zona de emissões reduzidas.",
+      "sign": "Os sinais indicam o dístico verde (grupo de emissões 4).",
+      "plaque": "Em regra, só se pode entrar na zona de emissões reduzidas com o dístico verde no para-brisas. Estão isentos, entre outros, os motociclos, os veículos históricos com a matrícula correspondente e os veículos com matrícula E (E-Kennzeichen), dístico E (E-Plakette) ou uma identificação que outro país emita especificamente para veículos elétricos. O dístico verde é emitido pelos serviços de registo de veículos, TÜV/DEKRA/GTÜ/KÜS e oficinas autorizadas.",
+      "excluded": "{name} tem uma zona de emissões reduzidas; não podemos transmitir os seus dados.",
       "lifted": "{name}: a zona de emissões reduzidas foi abolida em {d}; já não é preciso dístico — o que conta é a sinalização no local.",
       "reviewed": "Revisto em {d} · Informativo, não constitui aconselhamento jurídico.",
       "ask": "Que regras se aplicam à zona de emissões reduzidas de {place}?",

@@ -65,7 +65,8 @@
     "where": {
       "between": "tussen {a} en {b}",
       "at": "bij {a}",
-      "near": "bij {town}"
+      "near": "bij {town}",
+      "in": "in {town}"
     },
     "dir": {
       "toward": "richting {to}",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "Op elke snelweg",
       "link": "Op elke snelweg: snelheid, reddingsstrook, noodnummers",
-      "speed": "Op de Duitse snelweg geldt geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. Wie harder rijdt, kan bij een ongeval medeaansprakelijk zijn. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Reddingsstrook: zodra het verkeer op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting stokt, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook ernaast — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
+      "speed": "Voor auto’s en motorfietsen zonder aanhanger geldt op de Duitse snelweg geen algemene snelheidslimiet waar geen bord iets anders aangeeft; de adviessnelheid is 130 km/h. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Reddingsstrook: zodra de voertuigen op een snelweg of weg buiten de bebouwde kom met minstens twee rijstroken per richting alleen nog stapvoets rijden of stilstaan, houd je een strook vrij tussen de meest linkse rijstrook en de rijstrook rechts ervan — meteen, niet pas als de zwaailichten komen. (§ 11 Abs. 2 StVO)",
       "numbers": "112 bereikt ambulance en brandweer (in heel Europa), 110 de politie — gratis vanuit elk netwerk, ook zonder beltegoed. (Notrufverordnung (NotrufV))",
       "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Rijverbod voor vrachtwagens",
-      "scope": "Op zon- en feestdagen mogen vrachtwagens boven 7,5 t en vrachtwagens met aanhanger tussen 0.00 en 22.00 uur niet rijden. (§ 30 Abs. 3 StVO)",
+      "scope": "Op zon- en feestdagen mogen vrachtwagens boven 7,5 t en vrachtwagens met aanhanger tussen 0.00 en 22.00 uur geen goederen bedrijfsmatig of tegen betaling vervoeren; ook de bijbehorende lege ritten zijn verboden. (§ 30 Abs. 3 StVO)",
       "now": "Vandaag ({why}) geldt het verbod tot {t}.",
       "nowLands": "Vandaag ({why}) geldt het verbod tot {t} – langs deze snelweg alleen in {lands}.",
       "nextOne": "Volgende verboden dag: {list}.",
@@ -1292,9 +1293,10 @@
     },
     "zone": {
       "head": "Milieuzone",
-      "green": "{name}: milieuzone — toegang alleen met de groene sticker (emissieklasse 4).",
-      "plaque": "Verplicht: de groene sticker (emissieklasse 4). Die krijgt u bij de voertuigregistratie, TÜV/DEKRA/GTÜ/KÜS en erkende garages op vertoon van het kentekenbewijs (deel I).",
-      "excluded": "{name} heeft een milieuzone; de gegevens ervan mogen we niet doorgeven. Zonder groene sticker kun je er beter niet in rijden.",
+      "named": "{name}: milieuzone.",
+      "sign": "Op de borden staat de groene sticker (emissieklasse 4).",
+      "plaque": "In de milieuzone mag u in de regel alleen rijden met de groene sticker op de voorruit. Uitgezonderd zijn onder meer motorfietsen, oldtimers met het bijbehorende kenteken en voertuigen met een E-kenteken (E-Kennzeichen), een E-sticker (E-Plakette) of een kenmerk dat een ander land speciaal voor elektrische voertuigen afgeeft. De groene sticker krijgt u bij de voertuigregistratie, TÜV/DEKRA/GTÜ/KÜS en erkende garages.",
+      "excluded": "{name} heeft een milieuzone; de gegevens ervan mogen we niet doorgeven.",
       "lifted": "{name}: de milieuzone is op {d} opgeheven; een sticker is daar niet meer nodig — de borden ter plaatse zijn beslissend.",
       "reviewed": "Gecontroleerd op {d} · Ter informatie, geen juridisch advies.",
       "ask": "Welke regels gelden voor de milieuzone in {place}?",

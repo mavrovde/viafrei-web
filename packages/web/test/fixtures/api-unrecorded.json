@@ -3310,6 +3310,36 @@
         "otherwise": [],
         "summary": "SYNTHETIC, the recording is older than the field: each recorded stop's own stop place, folded; every other stop none."
       }
+    },
+    "StationFacility.label": {
+      "description": "What to call the unit where its source asks that its own description is not shown (descriptionShown false): its number.",
+      "x-example": {
+        "operationId": "listStationFacilities",
+        "rows": "data.facilities",
+        "by": "id",
+        "values": {
+          "equipment:kvb:011-04": "011-04",
+          "equipment:kvb:011-01": "011-01",
+          "equipment:kvb:011-02": "011-02",
+          "equipment:kvb:011-03": "011-03"
+        },
+        "summary": "SYNTHETIC, what the API answers for each recorded unit since 2.24: its source asks that its own description is not shown, and its label is the number in its id."
+      }
+    },
+    "StationFacility.descriptionShown": {
+      "description": "False when the source's terms ask that position, its own description, is not shown as the unit's name: show label.",
+      "x-example": {
+        "operationId": "listStationFacilities",
+        "rows": "data.facilities",
+        "by": "id",
+        "values": {
+          "equipment:kvb:011-04": false,
+          "equipment:kvb:011-01": false,
+          "equipment:kvb:011-02": false,
+          "equipment:kvb:011-03": false
+        },
+        "summary": "SYNTHETIC, what the API answers for each recorded unit since 2.24: its source asks that its own description is not shown, and its label is the number in its id."
+      }
     }
   },
   "keys": {

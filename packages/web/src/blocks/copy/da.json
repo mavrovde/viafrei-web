@@ -65,7 +65,8 @@
     "where": {
       "between": "mellem {a} og {b}",
       "at": "ved {a}",
-      "near": "ved {town}"
+      "near": "ved {town}",
+      "in": "i {town}"
     },
     "dir": {
       "toward": "retning {to}",
@@ -471,8 +472,8 @@
     "rules": {
       "head": "På alle motorveje",
       "link": "På alle motorveje: hastighed, redningsvej, nødnumre",
-      "speed": "På tyske motorveje er der ingen generel hastighedsgrænse, hvor intet skilt siger andet; den vejledende hastighed er 130 km/t. Kører du hurtigere, kan du få medansvar ved en ulykke. (Autobahn-Richtgeschwindigkeits-V)",
-      "rescue": "Redningskorridor: så snart trafikken går i stå på en motorvej eller landevej med mindst to spor i hver retning, skal der holdes en korridor fri mellem sporet længst til venstre og sporet ved siden af — straks, ikke først når de blå blink kommer. (§ 11 Abs. 2 StVO)",
+      "speed": "For personbiler og motorcykler uden anhænger er der ingen generel hastighedsgrænse på tyske motorveje, hvor intet skilt siger andet; den vejledende hastighed er 130 km/t. (Autobahn-Richtgeschwindigkeits-V)",
+      "rescue": "Redningskorridor: så snart køretøjerne på en motorvej eller landevej med mindst to spor i hver retning kun kører i gangtempo eller holder stille, skal der holdes en korridor fri mellem sporet længst til venstre og sporet til højre for det — straks, ikke først når de blå blink kommer. (§ 11 Abs. 2 StVO)",
       "numbers": "112 når ambulance og brandvæsen (i hele Europa), 110 politiet — gratis fra alle net, også uden taletid. (Notrufverordnung (NotrufV))",
       "reviewed": "Kontrolleret den {d} · Til information, ikke juridisk rådgivning."
     },
@@ -732,7 +733,7 @@
     },
     "ban": {
       "head": "Kørselsforbud for lastbiler",
-      "scope": "Søn- og helligdage må lastbiler over 7,5 t og lastbiler med anhænger ikke køre mellem kl. 0 og 22. (§ 30 Abs. 3 StVO)",
+      "scope": "Søn- og helligdage må lastbiler over 7,5 t og lastbiler med anhænger ikke transportere gods erhvervsmæssigt eller mod betaling mellem kl. 0 og 22; de tilhørende tomkørsler er også forbudt. (§ 30 Abs. 3 StVO)",
       "now": "I dag ({why}) gælder forbuddet indtil {t}.",
       "nowLands": "I dag ({why}) gælder forbuddet indtil {t} – langs denne motorvej kun i {lands}.",
       "nextOne": "Næste forbudsdag: {list}.",
@@ -1292,9 +1293,10 @@
     },
     "zone": {
       "head": "Miljøzone",
-      "green": "{name}: miljøzone — indkørsel kun med det grønne mærkat (emissionsgruppe 4).",
-      "plaque": "Påkrævet: det grønne mærkat (emissionsgruppe 4). Det fås hos køretøjsregistreringen, TÜV/DEKRA/GTÜ/KÜS og godkendte værksteder mod forevisning af registreringsattesten (del I).",
-      "excluded": "{name} har en miljøzone; dens data må vi ikke give videre. Uden grønt mærkat er det bedst ikke at køre ind.",
+      "named": "{name}: miljøzone.",
+      "sign": "Skiltene viser det grønne mærkat (emissionsgruppe 4).",
+      "plaque": "Man må som regel kun køre ind i miljøzonen med det grønne mærkat i forruden. Undtaget er blandt andet motorcykler, veterankøretøjer med den tilhørende nummerplade og køretøjer med E-nummerplade (E-Kennzeichen), E-mærkat (E-Plakette) eller en mærkning, som et andet land udsteder specielt til elkøretøjer. Det grønne mærkat fås hos køretøjsregistreringen, TÜV/DEKRA/GTÜ/KÜS og godkendte værksteder.",
+      "excluded": "{name} har en miljøzone; dens data må vi ikke give videre.",
       "lifted": "{name}: miljøzonen blev ophævet den {d}; der kræves ikke længere mærkat — skiltningen på stedet er afgørende.",
       "reviewed": "Kontrolleret den {d} · Til information, ikke juridisk rådgivning.",
       "ask": "Hvilke regler gælder for miljøzonen i {place}?",

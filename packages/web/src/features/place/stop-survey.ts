@@ -3,10 +3,10 @@ import { esc } from "@viafrei/design";
 import { sourceNameOf } from "../../blocks/common.js";
 import { BLOCKS_COPY, fill, type Plural, pluralWith } from "../../blocks/copy.js";
 import type { Attribution } from "../../shared/answer-meta.js";
-import { isKvbUnit, kvbUnitLabel } from "../../lib/kvb-units.js";
 import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { moreFold } from "../../shared/folds.js";
+import { namesApart } from "../station/lift-view.js";
 
 /** The city survey publishers, named as their own credit lines name them. */
 const SURVEY_PUBLISHER: Readonly<Record<string, string>> = { dresden_bf_haltestellen: "Landeshauptstadt Dresden", muenster_bf_haltestellen: "Stadtwerke Münster", vbb_haltestellenzugaenge: "VBB" };
@@ -44,13 +44,12 @@ function surveyLine(lang: Lang, survey: unknown, attribution: readonly Attributi
 }
 
 type Unit = { readonly kind: string; readonly isOut: boolean; readonly name: string; readonly family: string | null };
-/** A stop's lifts and escalators, each named as the station page names it: its position (a KVB unit by its own label), else its number. */
-const unitsOf = (facilities: unknown): readonly Unit[] =>
-  objs(isObj(facilities) ? facilities["facilities"] : null).map((u) => {
-    const [family, id, position] = [str(u["sourceFamily"]), str(u["id"]) ?? "", str(u["position"])];
-    const name = isKvbUnit(family) ? kvbUnitLabel(id, position) : (position ?? str(u["equipmentNo"]));
-    return { kind: str(u["kind"]) ?? "other", isOut: u["state"] === "inactive", name: name ?? id, family };
-  });
+/** A stop's lifts and escalators, each named as the station page names it (`namesApart`), here without its kind beside it. */
+function unitsOf(facilities: unknown): readonly Unit[] {
+  const rows = objs(isObj(facilities) ? facilities["facilities"] : null);
+  const names = namesApart(rows, (n) => ("number" in n ? n.number : n.place), (name) => name);
+  return rows.map((u, i) => ({ kind: str(u["kind"]) ?? "other", isOut: u["state"] === "inactive", name: names[i] ?? str(u["id"]) ?? "", family: str(u["sourceFamily"]) }));
+}
 
 /** What the stop's one closed disclosure says. */
 type StopEquipment = {
