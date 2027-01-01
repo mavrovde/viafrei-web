@@ -65,7 +65,8 @@
     "where": {
       "between": "{a} és {b} között",
       "at": "{a} csomópontnál",
-      "near": "{town} közelében"
+      "near": "{town} közelében",
+      "in": "{town} területén"
     },
     "dir": {
       "toward": "{to} irányában",

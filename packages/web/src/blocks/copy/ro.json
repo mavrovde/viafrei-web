@@ -69,7 +69,8 @@
     "where": {
       "between": "între {a} și {b}",
       "at": "la {a}",
-      "near": "lângă {town}"
+      "near": "lângă {town}",
+      "in": "în {town}"
     },
     "dir": {
       "toward": "direcția {to}",

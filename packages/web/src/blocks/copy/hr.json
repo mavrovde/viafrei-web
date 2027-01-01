@@ -69,7 +69,8 @@
     "where": {
       "between": "između {a} i {b}",
       "at": "kod {a}",
-      "near": "kod mjesta {town}"
+      "near": "kod mjesta {town}",
+      "in": "u mjestu {town}"
     },
     "dir": {
       "toward": "smjer {to}",

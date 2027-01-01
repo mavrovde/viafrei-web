@@ -5,6 +5,7 @@ import { isObj, num, objs, str } from "../../shared/json.js";
 import type { Lang } from "../../site/pages.js";
 import { headlinedOf, ownHeadline, publishedHeadline } from "../situation/headline.js";
 import { phaseOf, type RowNow, rowNow } from "../situation/phase.js";
+import { townHtml } from "../situation/where.js";
 import { STATE_LIMITS, SWEEP } from "./rules.js";
 
 /** One report of the answer, read for the page. */
@@ -20,6 +21,8 @@ export type Report = {
   readonly subtitle: string | null;
   /** The junctions it lies between, or the one it is at. */
   readonly stretch: string | null;
+  /** The municipality of one that lies on no stretch, "in" or "near" it, as HTML; "" where the answer names none. */
+  readonly town: (lang: Lang) => string;
   readonly lengthM: number | null;
   readonly delayMin: number | null;
   readonly since: Date | null;
@@ -46,6 +49,9 @@ export function reportsOf(r: BlockRead | null): readonly Report[] {
     if (road === null || kind === null) return [];
     const said = headlinedOf(x, kind);
     const at = isObj(x["location"]) ? x["location"] : {};
+    const m = isObj(x["nearMunicipality"]) ? x["nearMunicipality"] : {};
+    const name = str(m["name"]);
+    const nearMunicipality = name === null ? null : { name, slug: str(m["slug"]), inside: m["inside"] === true };
     return [
       {
         id: str(x["id"]) ?? "",
@@ -56,6 +62,7 @@ export function reportsOf(r: BlockRead | null): readonly Report[] {
         own: (lang) => ownHeadline(lang, said),
         subtitle: str(x["subtitle"]),
         stretch: stretchOf(x["position"]),
+        town: (lang) => townHtml(lang, { nearMunicipality }),
         lengthM: num(x["lengthM"]),
         delayMin: num(x["delayMin"]),
         since: sinceOf(x),

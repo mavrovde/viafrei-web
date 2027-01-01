@@ -73,7 +73,8 @@
     "where": {
       "between": "між {a} і {b}",
       "at": "біля {a}",
-      "near": "поблизу {town}"
+      "near": "поблизу {town}",
+      "in": "у {town}"
     },
     "dir": {
       "toward": "напрямок {to}",

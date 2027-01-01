@@ -65,7 +65,8 @@
     "where": {
       "between": "between {a} and {b}",
       "at": "at {a}",
-      "near": "near {town}"
+      "near": "near {town}",
+      "in": "in {town}"
     },
     "dir": {
       "toward": "towards {to}",

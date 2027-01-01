@@ -69,7 +69,8 @@
     "where": {
       "between": "између {a} и {b}",
       "at": "код {a}",
-      "near": "код места {town}"
+      "near": "код места {town}",
+      "in": "у месту {town}"
     },
     "dir": {
       "toward": "смер {to}",

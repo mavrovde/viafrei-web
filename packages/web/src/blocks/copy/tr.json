@@ -65,7 +65,8 @@
     "where": {
       "between": "{a} ile {b} arası",
       "at": "{a} yakınında",
-      "near": "{town} yakınında"
+      "near": "{town} yakınında",
+      "in": "{town} içinde"
     },
     "dir": {
       "toward": "{to} yönü",

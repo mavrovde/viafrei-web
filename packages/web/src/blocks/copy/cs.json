@@ -69,7 +69,8 @@
     "where": {
       "between": "mezi {a} a {b}",
       "at": "u {a}",
-      "near": "u obce {town}"
+      "near": "u obce {town}",
+      "in": "v obci {town}"
     },
     "dir": {
       "toward": "směr {to}",

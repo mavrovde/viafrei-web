@@ -73,7 +73,8 @@
     "where": {
       "between": "tarp {a} ir {b}",
       "at": "prie {a}",
-      "near": "prie {town}"
+      "near": "prie {town}",
+      "in": "vietovėje {town}"
     },
     "dir": {
       "toward": "kryptis {to}",

@@ -22,6 +22,7 @@ import { wayOf } from "../home/report-text.js";
 import { phaseNow, phaseOf } from "../features/situation/phase.js";
 import type { Situation } from "../features/situation/situation.js";
 import { familiesOfSituation } from "../features/situation/sources.js";
+import { townHtml } from "../features/situation/where.js";
 import { distanceText } from "./place-fuel.js";
 import type { PlacedReport } from "../features/motorway/junctions.js";
 import { junctionLinkHtml, junctionNameHtml, wholeJunction } from "./junction-name.js";
@@ -104,11 +105,14 @@ function itemOf(lang: Lang, road: string, x: PlacedReport, now: Date): TopItem {
   const way = wayOf(s.directionText);
   const both = way?.both === true ? esc(BLOCKS_COPY[lang].entries.dir.both) : "";
   const dir = way === null ? "" : ` · ${both || nameHtml(way.to)}`;
+  // a report on no stretch is told by its town, which its card links
+  const stretch = stretchOf(s.position) ?? s.town?.name ?? null;
+  const place = stretch === null ? townHtml(lang, s, false) : nameHtml(stretch);
   const section = [s.position?.junctionFrom, s.position?.junctionTo].filter((v): v is string => v !== null && v !== undefined && v !== "").join(" - ");
   return {
     severity,
     what: raw(esc(h.what[severity])),
-    where: raw(`<a class="mw-in" href="#mwk-${x.card}">${nameHtml(stretchOf(s.position) ?? s.town?.name ?? road)}</a>${dir}`),
+    where: raw(`<a class="mw-in" href="#mwk-${x.card}">${place === "" ? nameHtml(road) : place}</a>${dir}`),
     when,
     key: `${severity}|${section}|${s.directionText ?? ""}`,
     length: x.card === "jams" ? s.delayMin : null,

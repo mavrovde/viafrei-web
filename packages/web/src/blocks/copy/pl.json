@@ -73,7 +73,8 @@
     "where": {
       "between": "między {a} a {b}",
       "at": "przy {a}",
-      "near": "koło {town}"
+      "near": "koło {town}",
+      "in": "w miejscowości {town}"
     },
     "dir": {
       "toward": "kierunek {to}",

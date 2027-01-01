@@ -65,7 +65,8 @@
     "where": {
       "between": "tussen {a} en {b}",
       "at": "bij {a}",
-      "near": "bij {town}"
+      "near": "bij {town}",
+      "in": "in {town}"
     },
     "dir": {
       "toward": "richting {to}",

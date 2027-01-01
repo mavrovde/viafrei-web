@@ -65,7 +65,8 @@
     "where": {
       "between": "entre {a} e {b}",
       "at": "em {a}",
-      "near": "perto de {town}"
+      "near": "perto de {town}",
+      "in": "em {town}"
     },
     "dir": {
       "toward": "sentido {to}",

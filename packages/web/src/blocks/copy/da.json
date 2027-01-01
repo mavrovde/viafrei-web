@@ -65,7 +65,8 @@
     "where": {
       "between": "mellem {a} og {b}",
       "at": "ved {a}",
-      "near": "ved {town}"
+      "near": "ved {town}",
+      "in": "i {town}"
     },
     "dir": {
       "toward": "retning {to}",

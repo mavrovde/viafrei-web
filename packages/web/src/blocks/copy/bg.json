@@ -65,7 +65,8 @@
     "where": {
       "between": "между {a} и {b}",
       "at": "при {a}",
-      "near": "край {town}"
+      "near": "край {town}",
+      "in": "в {town}"
     },
     "dir": {
       "toward": "посока {to}",

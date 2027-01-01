@@ -58,8 +58,10 @@ export type Situation = {
   readonly autobahnList?: string | null;
   /** The Land's two-digit code. */
   readonly state?: string | null;
-  /** The nearest town, with its slug for the place page. */
+  /** The town of the stretch, with its slug for the place page; null for a situation placed on no junction. */
   readonly town?: { readonly name: string; readonly slug: string | null } | null;
+  /** API 2.42: of a situation placed on no junction, the municipality its point lies in (`inside`), or the nearest one. */
+  readonly nearMunicipality?: { readonly name: string; readonly slug: string | null; readonly inside: boolean } | null;
   /** API 2.22: the other families that state this same situation, listed once; the row names each beside `sourceFamily`. */
   readonly alsoFrom?: readonly string[];
   /** API 2.22: a city roadwork's place in its publisher's own words (German, the house number as published). */

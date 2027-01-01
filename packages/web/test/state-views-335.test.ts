@@ -60,6 +60,12 @@ describe("the reports the first block names", () => {
     expect([top.closures.map((x) => x.id), top.jams.map((x) => x.id), top.roadworks.map((x) => x.id)]).toEqual([["closure-2"], ["jam-2", "jam-1"], ["roadworks-1"]]);
   });
 
+  it("one on no stretch says in or near which municipality it is; an answer without one says none", () => {
+    const near = { id: "16062008", name: "Ellrich", slug: "ellrich", district: "Nordhausen", inside: true, distanceM: 0 };
+    const said = reportsOf(read({ situations: [near, { ...near, inside: false, distanceM: 1200 }, { ...near, name: null }, null, undefined].map((nearMunicipality) => report("jam", -1, { nearMunicipality })) })).map((x) => x.town("de").replace(/<[^>]+>/gu, ""));
+    expect(said).toEqual(["in Ellrich", "bei Ellrich", "", "", ""]);
+  });
+
   it("one without its publisher's title is remembered by its id and start, and not at all without both", () => {
     const [named, untitled, none] = reportsOf(read({ situations: [report("closure", -2), report("closure", -2, { headline: "", headlineBy: "viafrei" }), report("closure", 0, { id: null, headline: "", validity: {} })] }));
     expect(topKey("closure", named!)).toBe("closure|A1|A1 closure");

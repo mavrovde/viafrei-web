@@ -69,7 +69,8 @@
     "where": {
       "between": "starp {a} un {b}",
       "at": "pie {a}",
-      "near": "pie {town}"
+      "near": "pie {town}",
+      "in": "pašvaldībā {town}"
     },
     "dir": {
       "toward": "virzienā uz {to}",
